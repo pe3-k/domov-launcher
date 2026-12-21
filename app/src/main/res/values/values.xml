@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Domov</string>
+    <string name="home_desc">Po stlačení Home otvorí launcher Domov namiesto obrazovky Amazonu.</string>
+    <style name="Launcher" parent="android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

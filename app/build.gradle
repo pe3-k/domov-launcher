@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'eu.twofuture.domov'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'eu.twofuture.domov'
+        minSdk 28
+        targetSdk 29
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "1.0.${versionCode}"
+    }
+    signingConfigs {
+        // Stály kľúč, aby sa nová verzia dala nainštalovať cez starú.
+        home { storeFile file('launcher.jks'); storePassword 'domovlauncher'; keyAlias 'domov'; keyPassword 'domovlauncher' }
+    }
+    buildTypes { release { signingConfig signingConfigs.home; minifyEnabled false } }
+    lint { abortOnError false; checkReleaseBuilds false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+}

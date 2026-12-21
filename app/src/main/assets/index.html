@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Domov</title>
+<style>
+@font-face{font-family:Sora;src:url(sora.woff2) format("woff2");font-weight:100 800;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Sora;src:url(sora-ext.woff2) format("woff2");font-weight:100 800;unicode-range:U+0100-02BA}
+:root{--t:112,134,176;--m:#A3AEC6;--num:linear-gradient(135deg,#fff,#C3CEE4)}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#050811;color:#EEF1F7;font-family:Sora,sans-serif}
+button{font:inherit;color:inherit;text-align:left;cursor:pointer;margin:0;min-width:0}
+[hidden]{display:none!important}
+#home{height:1080px;padding:40px 56px;display:flex;flex-direction:column;gap:20px;background:radial-gradient(120% 90% at 50% 0%,#0A1020 0%,#050811 60%,#03050B 100%)}
+header{height:84px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:40px;font-weight:600;line-height:1.2}
+#date{font-size:26px;color:var(--m)}
+#clock{font-size:84px;font-weight:300;line-height:1;letter-spacing:-3px}
+.num,#clock{background:var(--num);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#apps{height:104px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+#grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:16px}
+.c{border-radius:24px;border:2px solid rgba(var(--t),.2);background:radial-gradient(130% 100% at 0% 0%,rgba(var(--t),.3),transparent 55%),radial-gradient(100% 80% at 100% 100%,rgba(var(--t),.12),transparent 60%),#0B101D;box-shadow:0 8px 22px -14px rgba(var(--t),.4),inset 0 1px 0 rgba(255,255,255,.05);min-width:0;position:relative}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}.s6{grid-column:span 6}
+button:focus{outline:none;background:radial-gradient(130% 100% at 0% 0%,#3F63C9,transparent 70%),#1E3A94!important;border-color:#fff!important;transform:scale(1.04);z-index:2;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+button:focus .m{color:#D3DCF2}
+.app{border-radius:24px;border:2px solid transparent;padding:0 20px;display:flex;align-items:center;gap:14px;font-size:28px;font-weight:600;white-space:nowrap}
+.app img,.app .g{width:64px;height:64px;flex:none;object-fit:contain;border-radius:14px}
+.g{background:linear-gradient(135deg,#4D648F,#2C3B5C);display:flex;align-items:center;justify-content:center}
+.sm{padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:center}
+.m{color:var(--m);font-size:22px;white-space:nowrap}
+.v{font-size:32px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w{padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.w>.l{display:flex;flex-direction:column;justify-content:space-between;height:100%}
+.h{display:flex;align-items:center;gap:12px;font-size:24px;color:var(--m);white-space:nowrap}
+.b{font-size:52px;font-weight:300;line-height:1.05;letter-spacing:-2px;white-space:nowrap}
+.i{width:46px;height:46px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#4D648F,#2C3B5C);color:#fff}
+.i svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.i.a{background:linear-gradient(135deg,#FFC24A,#FF8A3D);color:#2B1300}
+.i.k{background:linear-gradient(135deg,#4ADE80,#14B8A6);color:#03261C}
+.i.r{background:linear-gradient(135deg,#FF7A85,#E5384F);color:#fff}
+.chips{display:flex;flex-direction:column;gap:10px;align-items:flex-end;min-width:0}
+.chips span{font-size:22px;padding:8px 16px;border-radius:14px;background:rgba(var(--t),.24);white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;padding:0 24px;gap:12px}
+.rooms .num{font-size:44px;font-weight:300;letter-spacing:-2px;line-height:1.3}
+#cams{grid-column:span 12;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cam{padding:6px;display:flex;flex-direction:column}
+.cam div{height:108px;border-radius:17px;overflow:hidden;background:#131A2E}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam img:not([src]){visibility:hidden}
+.cam span{flex:1;display:flex;align-items:center;padding:0 16px;font-size:24px;font-weight:600}
+.over{position:fixed;inset:0;z-index:10;background:#050811;padding:56px}
+#allg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;margin-top:32px;height:850px;overflow:hidden;padding:12px;align-content:start}
+#allg .app{height:112px}
+#allg .app span{overflow:hidden;text-overflow:ellipsis}
+#video{padding:0;background:#000}
+#video iframe{width:1920px;height:1080px;border:0;pointer-events:none}
+#ask{background:rgba(3,5,11,.82);display:flex;align-items:center;justify-content:center}
+#ask>div{padding:44px 52px;width:860px}
+#ask p{font-size:36px;font-weight:600;margin:0 0 36px;line-height:1.35}
+#ask .row{display:flex;gap:20px}
+#ask button{flex:1;height:92px;padding:0 28px;font-size:30px;font-weight:600;text-align:center}
+#toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:20;background:#EEF1F7;color:#0B101D;font-size:28px;font-weight:600;padding:18px 32px;border-radius:18px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="home">
+  <header><div><h1>Domov</h1><div id="date"></div></div><div id="clock"></div></header>
+  <div id="apps"></div>
+  <div id="grid">
+    <div class="c w s4"><div class="l"><div class="h"><span class="i"><svg viewBox="0 0 32 32"><path d="M9 25h14a6 6 0 0 0 1-12 9 9 0 0 0-17-1 6.5 6.5 0 0 0 2 13z"/></svg></span><span id="sky">Počasie</span></div><div class="b num" id="out">–</div><div class="m" id="wind"></div></div><svg id="gt" width="290" height="104"></svg></div>
+    <div class="c w s4"><div class="l"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M16 3c1 6 8 8 8 16a8 8 0 0 1-16 0c0-4 3-5 3-9 3 1 4 3 4 5 2-3 2-7 1-12z"/></svg></span>Kúrenie</div><div class="b num" id="room">–</div><div class="m" id="btemp"></div></div><div class="chips" id="heat"></div></div>
+    <div class="c rooms s4" id="rooms"></div>
+    <div class="c w s6"><div class="l"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M18 3L6 18h9l-2 11 13-16h-9z"/></svg></span>Aktuálna spotreba elektriny</div><div class="b num" id="power">–</div><div class="m" id="day"></div></div><svg id="gp" width="440" height="104"></svg></div>
+    <div class="c sm s3"><span class="i a"><svg viewBox="0 0 32 32"><path d="M18 3L6 18h9l-2 11 13-16h-9z"/></svg></span><div><div class="m">Elektrina tento mesiac</div><div class="v" id="month">–</div></div></div>
+    <div class="c sm s3"><span class="i a"><svg viewBox="0 0 32 32"><path d="M5 28V5h13v23M3 28h17M9 10h5M18 14h4v9a3 3 0 0 0 6 0V12l-5-5"/></svg></span><div><div class="m">Plyn tento mesiac</div><div class="v" id="gas">–</div></div></div>
+    <button class="c sm s2" id="nuki"><div class="top"><span class="i" id="nukii"><svg viewBox="0 0 32 32"><path d="M7 14h18v14H7zM11 14V9a5 5 0 0 1 10 0v5"/></svg></span><span class="m" id="nukib"></span></div><div><div class="m">Nuki</div><div class="v" id="nukiv">–</div></div></button>
+    <div class="c sm s2"><span class="i" id="gatei"><svg viewBox="0 0 32 32"><path d="M4 6v22M28 6v22M4 12h24M4 22h24M12 12v10M20 12v10"/></svg></span><div><div class="m">Brána</div><div class="v" id="gate">–</div></div></div>
+    <button class="c w s4" id="lights"><div class="l"><div class="h m"><span class="i a"><svg viewBox="0 0 32 32"><path d="M12 23h8M13 28h6M12 23c0-4-4-5-4-11a8 8 0 0 1 16 0c0 6-4 7-4 11"/></svg></span>Zapnuté svetlá</div><div class="b num" id="ln">–</div><div class="m" id="lt"></div></div><div class="chips" id="ll"></div></button>
+    <button class="c sm s2" id="sonos"><div class="top"><span class="i"><svg viewBox="0 0 32 32"><circle cx="9" cy="25" r="4"/><circle cx="24" cy="22" r="4"/><path d="M13 25V7l15-3v18"/></svg></span><span class="m" id="vol"></span></div><div><div class="m">Sonos</div><div class="v" id="song">–</div></div></button>
+    <button class="c sm s2" id="night"><span class="i"><svg viewBox="0 0 32 32"><path d="M19 4a12 12 0 1 0 9 17A12 12 0 0 1 19 4z"/></svg></span><div><div class="m">Scéna</div><div class="v">Dobrú noc</div></div></button>
+    <div id="cams"></div>
+  </div>
+</div>
+<div class="over" id="all" hidden><h1>Všetky aplikácie</h1><div id="allg"></div></div>
+<div class="over" id="video" hidden></div>
+<div class="over" id="ask" hidden><div class="c"><p id="q"></p><div class="row"><button class="c" id="yes">Áno</button><button class="c" id="no">Nie</button></div></div></div>
+<div id="toast" hidden></div>
+<script>
+'use strict';
+const $ = (i) => document.getElementById(i);
+const FAV = [['cz.sledovanitv.android', 'SledovanieTV', '#2F62E8,#163A9E'], ['com.netflix.ninja', 'Netflix', '#A92A3C,#5C1220'], ['com.amazon.firetv.youtube', 'YouTube', '#4D648F,#2C3B5C'], ['org.videolan.vlc', 'VLC', '#B0600F,#683205']];
+const GRID = '<span class="g"><svg width="34" height="34" fill="#fff"><path d="M3 3h11v11H3zM20 3h11v11H20zM3 20h11v11H3zM20 20h11v11H20z"/></svg></span>';
+const SKY = { 'clear-night': 'Jasno', cloudy: 'Oblačno', fog: 'Hmla', hail: 'Krúpy', lightning: 'Búrka', 'lightning-rainy': 'Búrka s dažďom', partlycloudy: 'Polooblačno', pouring: 'Silný dážď', rainy: 'Dážď', snowy: 'Sneženie', 'snowy-rainy': 'Dážď so snehom', sunny: 'Slnečno', windy: 'Veterno', 'windy-variant': 'Veterno', exceptional: 'Výstraha' };
+let S = null, active = true, back0 = null;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const ok = (v) => v !== null && v !== undefined && v !== '' && isFinite(v);
+const f = (v, d) => ok(v) ? Number(v).toLocaleString('sk-SK', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+const set = (id, t) => { $(id).textContent = t; };
+const chips = (box, list) => { box.textContent = ''; list.forEach((t) => box.append(el('span', '', t))); };
+
+function appButton(pkg, name, colors) {
+  const b = el('button', colors ? 'app' : 'app c');
+  if (colors) b.style.background = 'linear-gradient(135deg,' + colors + ')';
+  const i = el('img'); i.src = 'icon/' + pkg; i.onerror = () => { i.style.visibility = 'hidden'; };
+  b.append(i, el('span', '', name));
+  b.onclick = () => { if (!TV.launch(pkg)) toast(name + ' nie je nainštalovaná'); };
+  return b;
+}
+FAV.forEach((a) => $('apps').append(appButton(...a)));
+const all = el('button', 'app c'); all.innerHTML = GRID; all.append(el('span', '', 'Všetky aplikácie')); $('apps').append(all);
+all.onclick = () => {
+  const g = $('allg'); g.textContent = '';
+  JSON.parse(TV.apps()).sort((a, b) => a.name.localeCompare(b.name, 'sk')).forEach((a) => g.append(appButton(a.pkg, a.name)));
+  [['Nastavenia', () => TV.settings()], ['Amazon', () => TV.amazon()]].forEach(([n, fn]) => { const b = el('button', 'app c'); b.innerHTML = GRID; b.append(el('span', '', n)); b.onclick = fn; g.append(b); });
+  open('all', g.firstChild);
+};
+
+function open(id, focus) { back0 = document.activeElement; $(id).hidden = false; focus && focus.focus(); }
+function close(id) { $(id).hidden = true; if (id === 'video') { $('video').textContent = ''; cams(); } back0 && back0.focus(); }
+function top_() { return ['ask', 'video', 'all'].find((i) => !$(i).hidden); }
+function back() { const t = top_(); if (t) close(t); }
+function goHome() { while (top_()) close(top_()); $('apps').firstChild.focus(); }
+let tt; function toast(t) { set('toast', t); $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => { $('toast').hidden = true; }, 3500); }
+function ask(q, name) { set('q', q); open('ask', $('no')); $('yes').onclick = () => { close('ask'); act(name); }; $('no').onclick = () => close('ask'); }
+function act(name) { TV.action(name); }
+function actionDone(r) { toast(r ? 'Odoslané' : 'Home Assistant neodpovedá'); }
+
+$('nuki').onclick = () => S && S.lock === 'locked' ? toast('Dvere sú zamknuté') : ask('Zamknúť dvere?', 'lock');
+$('lights').onclick = () => S && S.lights && S.lights.length ? ask('Zhasnúť všetky svetlá v dome?', 'lights_off') : toast('Žiadne svetlo nesvieti');
+$('sonos').onclick = () => act('sonos');
+$('night').onclick = () => ask('Spustiť Dobrú noc?', 'night');
+function buildCams() {
+  const key = JSON.stringify(S.cams || []);
+  if ($('cams').dataset.key === key) return;
+  $('cams').dataset.key = key; $('cams').textContent = '';
+  (S.cams || []).slice(0, 4).forEach(([id, name]) => {
+    const b = el('button', 'c cam'), d = el('div'), m = el('img'); m.alt = ''; d.append(m); b.append(d, el('span', '', name)); b.dataset.cam = id;
+    b.onclick = () => {
+      const i = el('iframe'); i.src = S.cam + '/stream.html?src=' + encodeURIComponent(id) + '&mode=mse,mjpeg'; i.allow = 'autoplay';
+      open('video'); document.activeElement.blur(); $('video').append(i);
+    };
+    $('cams').append(b);
+  });
+  cams();
+}
+
+function cams() {
+  if (!active || top_() || !S || !S.cam) return;
+  document.querySelectorAll('[data-cam]').forEach((b) => { const n = new Image(); n.alt = ''; n.onload = () => b.querySelector('img').replaceWith(n); n.src = S.cam + '/api/frame.jpeg?src=' + encodeURIComponent(b.dataset.cam) + '&t=' + Date.now(); });
+}
+setInterval(cams, 30000);
+
+/* Hodinové priemery za posledných 24 hodín si drží launcher sám. */
+function sample(key, v) {
+  let h = {}; try { h = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { }
+  const now = Math.floor(Date.now() / 36e5);
+  if (ok(v)) { const c = h[now] || [0, 0]; h[now] = [c[0] + Number(v), c[1] + 1]; }
+  Object.keys(h).forEach((k) => { if (k < now - 24) delete h[k]; });
+  try { localStorage.setItem(key, JSON.stringify(h)); } catch (e) { }
+  return Object.keys(h).map(Number).sort((a, b) => a - b).map((k) => [k - now + 24, h[k][0] / h[k][1]]);
+}
+function graph(id, pts, color) {
+  const s = $(id), W = +s.getAttribute('width'), H = 104;
+  if (pts.length < 2) { s.innerHTML = ''; return; }
+  const ys = pts.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+  const l = pts.map((p) => ((p[0] - x0) * W / (x1 - x0)).toFixed(1) + ',' + (H - 6 - (p[1] - lo) / ((hi - lo) || 1) * (H - 14)).toFixed(1));
+  s.innerHTML = `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".45"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="M0,${H} L${l.join(' L')} L${W},${H}Z" fill="url(#${id}g)"/><polyline points="${l.join(' ')}" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+
+function onState() {
+  try { S = JSON.parse(TV.state()); } catch (e) { S = null; }
+  if (!S) return;
+  set('sky', SKY[S.sky] || 'Počasie'); set('out', f(S.out, 1) + '°'); set('wind', 'Vietor ' + f(S.wind, 0) + ' km/h');
+  set('room', f(S.room, 1) + '°'); set('btemp', 'Voda v kotle ' + f(S.btemp, 1) + '°');
+  chips($('heat'), ['Cieľ ' + f(S.target, 1) + '°', S.burning ? 'Kotol hreje' : 'Kotol nehreje', 'Tlak ' + f(S.press, 1) + ' bar']);
+  const r = $('rooms'); r.textContent = '';
+  (S.rooms || []).forEach(([n, v]) => { const d = el('div'); d.append(el('div', 'm', n), el('div', 'num', f(v, 1) + '°')); r.append(d); });
+  set('power', f(S.power, 0) + ' W'); set('day', 'Dnes ' + f(S.day, 1) + ' kWh'); set('month', f(S.month, 0) + ' kWh'); set('gas', f(S.gas, 1) + ' m³');
+  const L = { locked: 'Zamknuté', unlocked: 'Odomknuté', locking: 'Zamyká sa', unlocking: 'Odomyká sa', jammed: 'Zaseknuté' };
+  set('nukiv', L[S.lock] || 'Neznáme'); $('nukii').className = 'i ' + (S.lock === 'locked' ? 'k' : L[S.lock] ? 'r' : ''); set('nukib', ok(S.lockbat) ? f(S.lockbat, 0) + ' %' : '');
+  set('gate', S.gate === 'off' ? 'Zatvorená' : S.gate === 'on' ? 'Otvorená' : 'Neznáme'); $('gatei').className = 'i ' + (S.gate === 'off' ? 'k' : S.gate === 'on' ? 'r' : '');
+  const li = S.lights || []; set('ln', li.length); set('lt', 'Z ' + f(S.total, 0) + ' svetiel v dome');
+  chips($('ll'), li.length > 3 ? [...li.slice(0, 2), '+ ' + (li.length - 2) + ' ďalšie'] : li);
+  set('song', S.playing ? (S.song || 'Hrá') : 'Nehrá'); set('vol', ok(S.vol) ? f(S.vol * 100, 0) + ' %' : '');
+  graph('gt', sample('t', S.out), '#5EC8D8'); graph('gp', sample('p', S.power), '#E99F39');
+  buildCams(); tick();
+}
+function tick() {
+  const d = new Date(); set('clock', d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'));
+  const day = d.toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' });
+  const old = !S || !S.ts || Date.now() / 1000 - S.ts > 300;
+  set('date', day[0].toUpperCase() + day.slice(1) + (old ? ', bez spojenia s Home Assistantom' : ''));
+}
+setInterval(tick, 5000);
+function pause() { active = false; if (!$('video').hidden) close('video'); }
+function resume() { active = true; tick(); cams(); if (document.activeElement === document.body) $('apps').firstChild.focus(); }
+
+document.addEventListener('keydown', (e) => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  if (!$('video').hidden) return;
+  const items = [...$(top_() || 'home').querySelectorAll('button')], cur = items.includes(document.activeElement) ? document.activeElement : null;
+  if (!cur) { items[0] && items[0].focus(); return; }
+  const mid = (b) => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, c = mid(cur);
+  let best = null, score = Infinity;
+  items.forEach((b) => {
+    if (b === cur) return;
+    const m = mid(b), dx = m[0] - c[0], dy = m[1] - c[1], along = dx * d[0] + dy * d[1], side = Math.abs(dx * d[1]) + Math.abs(dy * d[0]);
+    if (along < 20 || (d[0] && side > 40)) return;
+    const s = d[0] ? along : along * 6 + side;
+    if (s < score) { score = s; best = b; }
+  });
+  if (best) { best.focus({ preventScroll: true }); if (top_() === 'all') best.scrollIntoView({ block: 'nearest' }); }
+});
+window.ready = true;
+onState(); tick(); $('apps').firstChild.focus();
+</script>
+</body>
+</html>
