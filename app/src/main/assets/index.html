@@ -60,6 +60,38 @@ button:focus .m{color:#D3DCF2}
 #ask .row{display:flex;gap:20px}
 #ask button{flex:1;height:92px;padding:0 28px;font-size:30px;font-weight:600;text-align:center}
 #toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:20;background:#EEF1F7;color:#0B101D;font-size:28px;font-weight:600;padding:18px 32px;border-radius:18px;white-space:nowrap}
+#det{padding:40px 56px;display:flex;flex-direction:column;gap:20px;background:radial-gradient(120% 90% at 50% 0%,#0A1020 0%,#050811 60%,#03050B 100%)}
+.dh{height:84px;flex:none;display:flex;justify-content:space-between;align-items:center}
+.dh .h{color:#EEF1F7;font-size:40px;font-weight:600;gap:18px;padding:4px 0}
+.dh .i{width:60px;height:60px;border-radius:18px}.dh .i svg{width:36px;height:36px}
+.acts{display:flex;gap:14px}
+.acts button{height:76px;padding:0 30px;font-size:26px;font-weight:600;white-space:nowrap;border-radius:20px}
+.tiles{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{height:136px;padding:20px 24px;display:flex;flex-direction:column;justify-content:space-between}
+.tile .m{font-size:24px;overflow:hidden;text-overflow:ellipsis}
+.tile .v{font-size:38px}
+.tiles.big .tile{height:210px;padding:28px 30px}
+.tiles.big .m{font-size:28px}
+.tiles.big .v{font-size:50px}
+.pan{flex:1;min-height:0;padding:24px 28px;display:flex;flex-direction:column;gap:18px}
+.pan h2,.gr{margin:0;font-size:26px;font-weight:600;color:var(--m)}
+.pan .area{flex:1;min-height:0}
+.bars{display:flex;align-items:flex-end;gap:8px;height:100%}
+.bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0;font-size:18px;color:var(--m)}
+.bars i{width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#FFC24A,#B0600F)}
+.bars .now i{background:linear-gradient(180deg,#8FB0FF,#2F62E8)}
+.devs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 48px;align-content:start;font-size:26px}
+.devs>div{display:grid;white-space:nowrap;grid-template-columns:270px 1fr 120px;align-items:center;gap:16px;height:44px}
+.devs b{text-align:right;font-weight:600}
+.devs i{height:14px;border-radius:7px;background:linear-gradient(90deg,#FFC24A,#FF8A3D);min-width:4px}
+.week{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.week .c{padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.week .v{font-size:34px}
+.ls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;flex:none}
+.ls button{height:108px;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:22px}
+.ls span span{display:block;font-size:23px;font-weight:600;line-height:1.2}
+.ls .m{font-size:20px;font-weight:400;margin-top:3px}
+.gr{margin-bottom:-6px}
 </style>
 </head>
 <body>
@@ -67,19 +99,20 @@ button:focus .m{color:#D3DCF2}
   <header><div><h1>Domov</h1><div id="date"></div></div><div id="clock"></div></header>
   <div id="apps"></div>
   <div id="grid">
-    <div class="c t"><div class="h"><span class="i "><svg viewBox="0 0 32 32"><path d="M9 25h14a6 6 0 0 0 1-12 9 9 0 0 0-17-1 6.5 6.5 0 0 0 2 13z"/></svg></span><span id=sky>Počasie</span></div><div class="mid"><span class="b num" id="out">–</span><span class="m r">vietor<br><span id="wind"></span></span></div><svg id="gt" width="300" height="50"></svg></div>
-    <div class="c t"><div class="h"><span class="i "><svg viewBox="0 0 32 32"><path d="M20 18V7a4 4 0 0 0-8 0v11a7 7 0 1 0 8 0zM16 12v11"/></svg></span>Teploty</div><div id="rooms"></div></div>
-    <div class="c t"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M16 3c1 6 8 8 8 16a8 8 0 0 1-16 0c0-4 3-5 3-9 3 1 4 3 4 5 2-3 2-7 1-12z"/></svg></span>Kúrenie</div><div class="mid"><span class="b num" id="room">–</span><span class="m r"><span id="target"></span><br><span id="burn"></span></span></div><div class="m" id="btemp"></div></div>
-    <div class="c t"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M18 3L6 18h9l-2 11 13-16h-9z"/></svg></span>Elektrina teraz</div><div class="mid"><span class="b num" id="power">–</span><span class="m r">dnes<br><span id="day"></span></span></div><svg id="gp" width="300" height="50"></svg></div>
-    <div class="c t"><div class="top"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M18 3L6 18h9l-2 11 13-16h-9z"/></svg></span>Elektrina za mesiac</div></div><div><div class="v" id="month">–</div></div></div>
-    <div class="c t"><div class="top"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M5 28V5h13v23M3 28h17M9 10h5M18 14h4v9a3 3 0 0 0 6 0V12l-5-5"/></svg></span>Plyn za mesiac</div></div><div><div class="v" id="gas">–</div></div></div>
-    <button class="c t" id="lights"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M12 23h8M13 28h6M12 23c0-4-4-5-4-11a8 8 0 0 1 16 0c0 6-4 7-4 11"/></svg></span>Zapnuté svetlá</div><div class="mid"><span class="b num" id="ln">–</span><span class="m" id="lt"></span></div><div class="m two" id="ll"></div></button>
-    <button class="c t" id="nuki"><div class="top"><div class="h"><span class="i " id="nukii"><svg viewBox="0 0 32 32"><path d="M7 14h18v14H7zM11 14V9a5 5 0 0 1 10 0v5"/></svg></span>Nuki</div><span class="m" id="nukib"></span></div><div><div class="v" id="nukiv">–</div></div></button>
-    <button class="c t" id="sonos"><div class="top"><div class="h"><span class="i "><svg viewBox="0 0 32 32"><circle cx="9" cy="25" r="4"/><circle cx="24" cy="22" r="4"/><path d="M13 25V7l15-3v18"/></svg></span>Sonos</div><span class="m" id="vol"></span></div><div><div class="v" id="song">–</div></div></button>
+    <button class="c t" data-det="weather"><div class="h"><span class="i "><svg viewBox="0 0 32 32"><path d="M9 25h14a6 6 0 0 0 1-12 9 9 0 0 0-17-1 6.5 6.5 0 0 0 2 13z"/></svg></span><span id=sky>Počasie</span></div><div class="mid"><span class="b num" id="out">–</span><span class="m r">vietor<br><span id="wind"></span></span></div><svg id="gt" width="300" height="50"></svg></button>
+    <button class="c t" data-det="temps"><div class="h"><span class="i "><svg viewBox="0 0 32 32"><path d="M20 18V7a4 4 0 0 0-8 0v11a7 7 0 1 0 8 0zM16 12v11"/></svg></span>Teploty</div><div id="rooms"></div></button>
+    <button class="c t" data-det="heat"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M16 3c1 6 8 8 8 16a8 8 0 0 1-16 0c0-4 3-5 3-9 3 1 4 3 4 5 2-3 2-7 1-12z"/></svg></span>Kúrenie</div><div class="mid"><span class="b num" id="room">–</span><span class="m r"><span id="target"></span><br><span id="burn"></span></span></div><div class="m" id="btemp"></div></button>
+    <button class="c t" data-det="power"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M18 3L6 18h9l-2 11 13-16h-9z"/></svg></span>Elektrina teraz</div><div class="mid"><span class="b num" id="power">–</span><span class="m r">dnes<br><span id="day"></span></span></div><svg id="gp" width="300" height="50"></svg></button>
+    <button class="c t" data-det="month"><div class="top"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M18 3L6 18h9l-2 11 13-16h-9z"/></svg></span>Elektrina za mesiac</div></div><div><div class="v" id="month">–</div></div></button>
+    <button class="c t" data-det="gas"><div class="top"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M5 28V5h13v23M3 28h17M9 10h5M18 14h4v9a3 3 0 0 0 6 0V12l-5-5"/></svg></span>Plyn za mesiac</div></div><div><div class="v" id="gas">–</div></div></button>
+    <button class="c t" id="lights" data-det="lights"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M12 23h8M13 28h6M12 23c0-4-4-5-4-11a8 8 0 0 1 16 0c0 6-4 7-4 11"/></svg></span>Zapnuté svetlá</div><div class="mid"><span class="b num" id="ln">–</span><span class="m" id="lt"></span></div><div class="m two" id="ll"></div></button>
+    <button class="c t" id="nuki" data-det="nuki"><div class="top"><div class="h"><span class="i " id="nukii"><svg viewBox="0 0 32 32"><path d="M7 14h18v14H7zM11 14V9a5 5 0 0 1 10 0v5"/></svg></span>Nuki</div><span class="m" id="nukib"></span></div><div><div class="v" id="nukiv">–</div></div></button>
+    <button class="c t" id="sonos" data-det="sonos"><div class="top"><div class="h"><span class="i "><svg viewBox="0 0 32 32"><circle cx="9" cy="25" r="4"/><circle cx="24" cy="22" r="4"/><path d="M13 25V7l15-3v18"/></svg></span>Sonos</div><span class="m" id="vol"></span></div><div><div class="v" id="song">–</div></div></button>
     <button class="c t" id="night"><div class="top"><div class="h"><span class="i "><svg viewBox="0 0 32 32"><path d="M19 4a12 12 0 1 0 9 17A12 12 0 0 1 19 4z"/></svg></span>Scéna</div></div><div><div class="v">Dobrú noc</div></div></button>
   </div>
   <div id="cams"></div>
 </div>
+<div class="over" id="det" hidden></div>
 <div class="over" id="all" hidden><h1>Všetky aplikácie</h1><div id="allg"></div></div>
 <div class="over" id="video" hidden></div>
 <div class="over" id="ask" hidden><div class="c"><p id="q"></p><div class="row"><button class="c" id="yes">Áno</button><button class="c" id="no">Nie</button></div></div></div>
@@ -90,7 +123,7 @@ const $ = (i) => document.getElementById(i);
 const FAV = [['cz.sledovanitv.android', 'SledovanieTV', '#2F62E8,#163A9E'], ['com.netflix.ninja', 'Netflix', '#A92A3C,#5C1220'], ['com.amazon.firetv.youtube', 'YouTube', '#4D648F,#2C3B5C'], ['org.videolan.vlc', 'VLC', '#B0600F,#683205']];
 const GRID = '<span class="g"><svg width="34" height="34" fill="#fff"><path d="M3 3h11v11H3zM20 3h11v11H20zM3 20h11v11H3zM20 20h11v11H20z"/></svg></span>';
 const SKY = { 'clear-night': 'Jasno', cloudy: 'Oblačno', fog: 'Hmla', hail: 'Krúpy', lightning: 'Búrka', 'lightning-rainy': 'Búrka s dažďom', partlycloudy: 'Polooblačno', pouring: 'Silný dážď', rainy: 'Dážď', snowy: 'Sneženie', 'snowy-rainy': 'Dážď so snehom', sunny: 'Slnečno', windy: 'Veterno', 'windy-variant': 'Veterno', exceptional: 'Výstraha' };
-let S = null, active = true, back0 = null;
+let S = null, active = true, X = {}, det = null; const focusStack = [], pend = {};
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ok = (v) => v !== null && v !== undefined && v !== '' && isFinite(v);
 const f = (v, d) => ok(v) ? Number(v).toLocaleString('sk-SK', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
@@ -113,20 +146,80 @@ all.onclick = () => {
   open('all', g.firstChild);
 };
 
-function open(id, focus) { back0 = document.activeElement; $(id).hidden = false; focus && focus.focus(); }
-function close(id) { $(id).hidden = true; if (id === 'video') { $('video').textContent = ''; cams(); } back0 && back0.focus(); }
-function top_() { return ['ask', 'video', 'all'].find((i) => !$(i).hidden); }
+function open(id, focus) { focusStack.push(document.activeElement); $(id).hidden = false; focus && focus.focus(); }
+function close(id) { $(id).hidden = true; if (id === 'video') { $('video').textContent = ''; } if (id === 'det') det = null; const b = focusStack.pop(); if (b && b.isConnected) b.focus(); else if (det) renderDet(); else $('apps').firstChild.focus(); if (!top_()) cams(); }
+function top_() { return ['ask', 'video', 'all', 'det'].find((i) => !$(i).hidden); }
 function back() { const t = top_(); if (t) close(t); }
 function goHome() { while (top_()) close(top_()); $('apps').firstChild.focus(); }
 let tt; function toast(t) { set('toast', t); $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => { $('toast').hidden = true; }, 3500); }
 function ask(q, name) { set('q', q); open('ask', $('no')); $('yes').onclick = () => { close('ask'); act(name); }; $('no').onclick = () => close('ask'); }
 function act(name) { TV.action(name); }
-function actionDone(r) { toast(r ? 'Odoslané' : 'Home Assistant neodpovedá'); }
+function actionDone(r) { if (!r) { Object.keys(pend).forEach((k) => delete pend[k]); toast('Home Assistant neodpovedá'); if (top_() === 'det') renderDet(); } else if (det !== 'lights') toast('Odoslané'); }
 
-$('nuki').onclick = () => S && S.lock === 'locked' ? toast('Dvere sú zamknuté') : ask('Zamknúť dvere?', 'lock');
-$('lights').onclick = () => S && S.lights && S.lights.length ? ask('Zhasnúť všetky svetlá v dome?', 'lights_off') : toast('Žiadne svetlo nesvieti');
-$('sonos').onclick = () => act('sonos');
-$('night').onclick = () => ask('Spustiť Dobrú noc?', 'night');
+$('night').onclick = () => ask('Spustiť Dobrú noc? Zhasne svetlá, zamkne dvere a zapne nahrávanie kamier.', 'night');
+
+/* Podrobnosti. Obsah (názvy, hodnoty, zariadenia) posiela Home Assistant, tu je len vzhľad. */
+const TITLE = { weather: 'Počasie', temps: 'Teploty', heat: 'Kúrenie', power: 'Elektrina teraz', month: 'Elektrina za mesiac', gas: 'Plyn za mesiac', lights: 'Svetlá', nuki: 'Nuki a dvere', sonos: 'Sonos' };
+document.querySelectorAll('[data-det]').forEach((b) => { b.onclick = () => { det = b.dataset.det; open('det'); $('det').dataset.k = ''; renderDet(); }; });
+const val = (t) => typeof t[1] === 'number' ? f(t[1], t[2] || 0) + (t[3] ? (t[3] === '°' ? '' : ' ') + t[3] : '') : (t[1] == null || t[1] === '' ? '–' : String(t[1]));
+const dayName = (iso, o) => new Date(iso).toLocaleDateString('sk-SK', o);
+function panel(title, node) { const p = el('div', 'c pan'); p.append(el('h2', '', title)); const a = el('div', 'area'); a.append(node); p.append(a); return p; }
+function bigGraph(id, H) { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.id = id; v.setAttribute('width', 1748); v.setAttribute('height', H); return v; }
+function bars(rows, dec) {
+  const w = el('div', 'bars'), hi = Math.max(...rows.map((r) => r[1]), 0.1), few = rows.length < 20;
+  rows.forEach((r, i) => { const d = el('div', i === rows.length - 1 ? 'now' : ''), b = el('i'); b.style.height = Math.max(1, r[1] / hi * 76) + '%'; d.append(el('span', '', f(r[1], few ? dec : r[1] >= 10 ? 0 : 1)), b, el('span', '', new Date(r[0]).getDate() + '.')); w.append(d); });
+  return w;
+}
+function renderDet() {
+  const box = $('det'), had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : '';
+  const card = document.querySelector('[data-det="' + det + '"]'), d = (S && S.d) || {};
+  box.textContent = '';
+  const head = el('div', 'dh'), h = el('div', 'h'), acts = el('div', 'acts');
+  h.append(card.querySelector('.i').cloneNode(true), el('span', '', TITLE[det])); h.firstChild.removeAttribute('id'); head.append(h, acts); box.append(head);
+  const btn = (label, fn) => { const b = el('button', 'c', label); b.dataset.k = label; b.onclick = fn; acts.append(b); };
+  if (det === 'lights' && S && S.lights && S.lights.length) btn('Zhasnúť všetko', () => ask('Zhasnúť všetky svetlá v dome?', 'lights_off'));
+  if (det === 'nuki' && S && S.lock !== 'locked') btn('Zamknúť', () => ask('Zamknúť dvere?', 'lock'));
+  if (det === 'sonos') [[S && S.playing ? 'Pauza' : 'Prehrať', 'sonos'], ['Predošlá', 'sonos_prev'], ['Ďalšia', 'sonos_next'], ['Tichšie', 'sonos_down'], ['Hlasnejšie', 'sonos_up']].forEach(([l, a]) => btn(l, () => act(a)));
+  btn('Späť', () => close('det'));
+  if (det === 'lights') lights(box);
+  else {
+    const t = el('div', ['temps', 'heat', 'nuki', 'sonos'].includes(det) ? 'tiles big' : 'tiles');
+    (d[det] || []).forEach((r) => { const c = el('div', 'c tile'); c.append(el('div', 'm', r[0]), el('div', 'v', val(r))); t.append(c); });
+    box.append(t);
+    if (!(d[det] || []).length) box.append(el('div', 'm', 'Podrobnosti ešte neprišli z Home Assistanta.'));
+    if (det === 'weather') {
+      const w = el('div', 'week');
+      (X.days || []).slice(0, 6).forEach((r, i) => { const c = el('div', 'c'); c.append(el('div', 'm', i ? dayName(r[0], { weekday: 'long' }) : 'dnes'), el('div', 'v', f(r[2], 0) + '° / ' + f(r[3], 0) + '°'), el('div', 'm', SKY[r[1]] || ''), el('div', 'm', r[4] ? f(r[4], 1) + ' mm' : 'bez zrážok')); w.append(c); });
+      if (w.children.length) box.append(w);
+      if ((X.ht || []).length > 1) { box.append(panel('Vonkajšia teplota za 24 hodín', bigGraph('dg', 440))); graph('dg', X.ht.map((v, i) => [i, v]), '#5EC8D8'); }
+    }
+    if (det === 'power') {
+      const dv = (S.dev || []).filter((r) => r[1] > 0.5).slice(0, 10), hi = Math.max(1, ...dv.map((r) => r[1]));
+      const l = el('div', 'devs'); dv.forEach((r) => { const q = el('div'), w = el('span'), b = el('i'); b.style.cssText = 'display:block;width:' + (r[1] / hi * 100) + '%'; w.append(b); q.append(el('span', '', r[0]), w, el('b', '', f(r[1], 0) + ' W')); l.append(q); });
+      if (dv.length) box.append(panel('Čo práve odoberá', l));
+      const pts = hist('hp', 'p'); if (pts.length > 1) { const p = panel('Posledných 24 hodín', bigGraph('dg', 150)); p.style.flex = 'none'; box.append(p); graph('dg', pts, '#E99F39'); }
+    }
+    if (det === 'month' && (X.de || []).length) box.append(panel('Spotreba po dňoch v kWh', bars(X.de, 1)));
+    if (det === 'gas' && (X.dg || []).length) box.append(panel('Spotreba po dňoch v m³', bars(X.dg, 1)));
+  }
+  const all = [...box.querySelectorAll('button')], want = all.find((b) => b.dataset.k === had) || (det === 'lights' ? box.querySelector('.ls button') : null) || all[0];
+  if (want) want.focus({ preventScroll: true });
+}
+function lights(box) {
+  ((S && S.ls) || []).forEach(([name, list]) => {
+    const g = el('div', 'ls'); box.append(el('div', 'gr', name), g);
+    list.forEach(([id, label, st]) => {
+      if (pend[id] && Date.now() < pend[id][1]) st = pend[id][0];
+      const b = el('button', 'c'), i = el('span', 'i' + (st === 'on' ? ' a' : '')), t = el('span'), known = st === 'on' || st === 'off';
+      i.innerHTML = $('lights').querySelector('svg').outerHTML; t.append(el('span', '', label), el('span', 'm', st === 'on' ? 'Svieti' : known ? 'Zhasnuté' : 'Nedostupné'));
+      b.append(i, t); b.dataset.k = id;
+      b.onclick = () => { if (!known) return toast(label + ' je nedostupné'); const n = st === 'on' ? 'off' : 'on'; pend[id] = [n, Date.now() + 5000]; TV.action('light:' + id + ':' + n); renderDet(); };
+      g.append(b);
+    });
+  });
+}
+function hist(key, own) { return (X[key] || []).length > 1 ? X[key].map((v, i) => [i, v]) : sample(own, null); }
+
 function buildCams() {
   const key = JSON.stringify(S.cams || []);
   if ($('cams').dataset.key === key) return;
@@ -168,6 +261,7 @@ function graph(id, pts, color) {
 function onState() {
   try { S = JSON.parse(TV.state()); } catch (e) { S = null; }
   if (!S) return;
+  try { if (S.x) localStorage.setItem('x', JSON.stringify(S.x)); X = JSON.parse(localStorage.getItem('x')) || {}; } catch (e) { X = S.x || X; }
   set('sky', SKY[S.sky] || 'Počasie'); set('out', f(S.out, 1) + '°'); set('wind', f(S.wind, 0) + ' km/h');
   set('room', f(S.room, 1) + '°'); set('target', 'Cieľ ' + f(S.target, 1) + '°'); set('burn', S.burning ? 'Kotol hreje' : 'Kotol nehreje');
   set('btemp', 'Voda ' + f(S.btemp, 1) + '°, tlak ' + f(S.press, 1) + ' bar');
@@ -179,8 +273,9 @@ function onState() {
   const li = S.lights || []; set('ln', li.length); set('lt', 'z ' + f(S.total, 0));
   set('ll', li.map((n) => n.replace(/\s+Light$/, '')).join(', ') || 'Všetko je zhasnuté');
   set('song', S.playing ? (S.song || 'Hrá') : 'Nehrá'); set('vol', ok(S.vol) ? f(S.vol * 100, 0) + ' %' : '');
-  graph('gt', sample('t', S.out), '#5EC8D8'); graph('gp', sample('p', S.power), '#E99F39');
+  sample('t', S.out); sample('p', S.power); graph('gt', hist('ht', 't'), '#5EC8D8'); graph('gp', hist('hp', 'p'), '#E99F39');
   buildCams(); tick();
+  if (top_() === 'det') renderDet();
 }
 function tick() {
   const d = new Date(); set('clock', d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'));
