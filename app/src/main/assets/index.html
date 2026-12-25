@@ -54,6 +54,15 @@ button:focus .m{color:#D3DCF2}
 #allg .app span{overflow:hidden;text-overflow:ellipsis}
 #video{padding:0;background:#000}
 #video iframe{width:1920px;height:1080px;border:0;pointer-events:none}
+#dim{background:rgba(3,5,11,.82);display:flex;align-items:center;justify-content:center}
+#dim>div{padding:44px 52px;width:860px;display:flex;flex-direction:column;gap:26px;align-items:center}
+#dim p{margin:0;font-size:36px;font-weight:600}
+#dp{font-size:120px;letter-spacing:-5px}
+#db{width:100%;height:30px;border-radius:15px;background:rgba(var(--t),.25);overflow:hidden}
+#db i{display:block;height:100%;border-radius:15px;background:linear-gradient(90deg,#FF8A3D,#FFC24A)}
+#dim button{width:340px;height:92px;font-size:30px;font-weight:600;text-align:center}
+#dim .m{font-size:26px}
+.old{color:#FFB08A;font-size:24px;font-weight:600}
 #ask{background:rgba(3,5,11,.82);display:flex;align-items:center;justify-content:center}
 #ask>div{padding:44px 52px;width:860px}
 #ask p{font-size:36px;font-weight:600;margin:0 0 36px;line-height:1.35}
@@ -64,7 +73,7 @@ button:focus .m{color:#D3DCF2}
 .dh{height:84px;flex:none;display:flex;justify-content:space-between;align-items:center}
 .dh .h{color:#EEF1F7;font-size:40px;font-weight:600;gap:18px;padding:4px 0}
 .dh .i{width:60px;height:60px;border-radius:18px}.dh .i svg{width:36px;height:36px}
-.acts{display:flex;gap:14px}
+.acts{display:flex;gap:14px;align-items:center}
 .acts button{height:76px;padding:0 30px;font-size:26px;font-weight:600;white-space:nowrap;border-radius:20px}
 .tiles{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .tile{height:136px;padding:20px 24px;display:flex;flex-direction:column;justify-content:space-between}
@@ -113,6 +122,7 @@ button:focus .m{color:#D3DCF2}
   <div id="cams"></div>
 </div>
 <div class="over" id="det" hidden></div>
+<div class="over" id="dim" hidden><div class="c"><p id="dn"></p><div class="b num" id="dp"></div><div id="db"><i></i></div><button class="c" id="dt"></button><div class="m">Šípky vľavo a vpravo menia jas</div></div></div>
 <div class="over" id="all" hidden><h1>Všetky aplikácie</h1><div id="allg"></div></div>
 <div class="over" id="video" hidden></div>
 <div class="over" id="ask" hidden><div class="c"><p id="q"></p><div class="row"><button class="c" id="yes">Áno</button><button class="c" id="no">Nie</button></div></div></div>
@@ -147,20 +157,24 @@ all.onclick = () => {
 };
 
 function open(id, focus) { focusStack.push(document.activeElement); $(id).hidden = false; focus && focus.focus(); }
-function close(id) { $(id).hidden = true; if (id === 'video') { $('video').textContent = ''; } if (id === 'det') det = null; const b = focusStack.pop(); if (b && b.isConnected) b.focus(); else if (det) renderDet(); else $('apps').firstChild.focus(); if (!top_()) cams(); }
-function top_() { return ['ask', 'video', 'all', 'det'].find((i) => !$(i).hidden); }
+function close(id) { $(id).hidden = true; if (id === 'video') { $('video').textContent = ''; } if (id === 'det') det = null; const b = focusStack.pop(); if (b && b.isConnected) b.focus(); else if (det) renderDet(); else $('apps').firstChild.focus(); if (id === 'dim' && det) renderDet(); if (!top_()) cams(); }
+function top_() { return ['ask', 'video', 'all', 'dim', 'det'].find((i) => !$(i).hidden); }
 function back() { const t = top_(); if (t) close(t); }
 function goHome() { while (top_()) close(top_()); $('apps').firstChild.focus(); }
 let tt; function toast(t) { set('toast', t); $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => { $('toast').hidden = true; }, 3500); }
 function ask(q, name) { set('q', q); open('ask', $('no')); $('yes').onclick = () => { close('ask'); act(name); }; $('no').onclick = () => close('ask'); }
-function act(name) { TV.action(name); }
-function actionDone(r) { if (!r) { Object.keys(pend).forEach((k) => delete pend[k]); toast('Home Assistant neodpovedá'); if (top_() === 'det') renderDet(); } else if (det !== 'lights') toast('Odoslané'); }
+const sent = [];
+function act(name) { sent.push(name); TV.action(name); }
+/* Vyžiada si čerstvé údaje hneď, nečaká na pravidelné posielanie. */
+function refresh() { if (S && S.hook) act('refresh'); }
+const stale = () => !S || !S.ts || Date.now() / 1000 - S.ts > 90;
+function actionDone(r) { const a = sent.shift() || ''; if (a === 'refresh') return; if (!r) { Object.keys(pend).forEach((k) => delete pend[k]); toast('Home Assistant neodpovedá'); if (top_() === 'det') renderDet(); } else if (!/^(light|dim):/.test(a)) toast('Odoslané'); }
 
 $('night').onclick = () => ask('Spustiť Dobrú noc? Zhasne svetlá, zamkne dvere a zapne nahrávanie kamier.', 'night');
 
 /* Podrobnosti. Obsah (názvy, hodnoty, zariadenia) posiela Home Assistant, tu je len vzhľad. */
 const TITLE = { weather: 'Počasie', temps: 'Teploty', heat: 'Kúrenie', power: 'Elektrina teraz', month: 'Elektrina za mesiac', gas: 'Plyn za mesiac', lights: 'Svetlá', nuki: 'Nuki a dvere', sonos: 'Sonos' };
-document.querySelectorAll('[data-det]').forEach((b) => { b.onclick = () => { det = b.dataset.det; open('det'); $('det').dataset.k = ''; renderDet(); }; });
+document.querySelectorAll('[data-det]').forEach((b) => { b.onclick = () => { det = b.dataset.det; open('det'); renderDet(); refresh(); }; });
 const val = (t) => typeof t[1] === 'number' ? f(t[1], t[2] || 0) + (t[3] ? (t[3] === '°' ? '' : ' ') + t[3] : '') : (t[1] == null || t[1] === '' ? '–' : String(t[1]));
 const dayName = (iso, o) => new Date(iso).toLocaleDateString('sk-SK', o);
 function panel(title, node) { const p = el('div', 'c pan'); p.append(el('h2', '', title)); const a = el('div', 'area'); a.append(node); p.append(a); return p; }
@@ -175,6 +189,7 @@ function renderDet() {
   const card = document.querySelector('[data-det="' + det + '"]'), d = (S && S.d) || {};
   box.textContent = '';
   const head = el('div', 'dh'), h = el('div', 'h'), acts = el('div', 'acts');
+  if (stale()) acts.append(el('span', 'old', S && S.ts ? 'Údaje sú z ' + new Date(S.ts * 1000).toLocaleString('sk-SK', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Bez údajov'));
   h.append(card.querySelector('.i').cloneNode(true), el('span', '', TITLE[det])); h.firstChild.removeAttribute('id'); head.append(h, acts); box.append(head);
   const btn = (label, fn) => { const b = el('button', 'c', label); b.dataset.k = label; b.onclick = fn; acts.append(b); };
   if (det === 'lights' && S && S.lights && S.lights.length) btn('Zhasnúť všetko', () => ask('Zhasnúť všetky svetlá v dome?', 'lights_off'));
@@ -208,16 +223,28 @@ function renderDet() {
 function lights(box) {
   ((S && S.ls) || []).forEach(([name, list]) => {
     const g = el('div', 'ls'); box.append(el('div', 'gr', name), g);
-    list.forEach(([id, label, st]) => {
+    list.forEach(([id, label, st, bri]) => {
       if (pend[id] && Date.now() < pend[id][1]) st = pend[id][0];
       const b = el('button', 'c'), i = el('span', 'i' + (st === 'on' ? ' a' : '')), t = el('span'), known = st === 'on' || st === 'off';
-      i.innerHTML = $('lights').querySelector('svg').outerHTML; t.append(el('span', '', label), el('span', 'm', st === 'on' ? 'Svieti' : known ? 'Zhasnuté' : 'Nedostupné'));
+      i.innerHTML = $('lights').querySelector('svg').outerHTML; t.append(el('span', '', label), el('span', 'm', st === 'on' ? (ok(bri) ? 'Svieti na ' + (pend[id] && pend[id][2] && Date.now() < pend[id][1] ? pend[id][2] : bri) + ' %' : 'Svieti') : known ? 'Zhasnuté' : 'Nedostupné'));
       b.append(i, t); b.dataset.k = id;
-      b.onclick = () => { if (!known) return toast(label + ' je nedostupné'); const n = st === 'on' ? 'off' : 'on'; pend[id] = [n, Date.now() + 5000]; TV.action('light:' + id + ':' + n); renderDet(); };
+      b.onclick = () => { if (!known) return toast(label + ' je nedostupné'); if (ok(bri)) return openDim(id); const n = st === 'on' ? 'off' : 'on'; pend[id] = [n, Date.now() + 5000]; act('light:' + id + ':' + n); renderDet(); };
       g.append(b);
     });
   });
 }
+/* Stmievanie: Home Assistant určí, ktoré svetlo ho má (štvrtá hodnota je jas v %). */
+let dimId = null, dimV = 0, dimLast = 60, dimT = 0, dimOwn = 0;
+const find = (id) => { for (const g of (S && S.ls) || []) for (const l of g[1]) if (l[0] === id) return l; return null; };
+function openDim(id) { const l = find(id); if (!l) return; dimId = id; dimOwn = 0; dimV = l[2] === 'on' ? Math.max(1, l[3]) : 0; if (dimV) dimLast = dimV; set('dn', l[1]); open('dim', $('dt')); drawDim(); }
+function drawDim() { set('dp', dimV ? dimV + ' %' : 'Zhasnuté'); $('db').firstChild.style.width = dimV + '%'; set('dt', dimV ? 'Zhasnúť' : 'Rozsvietiť'); }
+function setDim(v) {
+  dimV = Math.max(0, Math.min(100, v)); if (dimV) dimLast = dimV; dimOwn = Date.now() + 5000; drawDim();
+  pend[dimId] = [dimV ? 'on' : 'off', Date.now() + 5000, dimV];
+  clearTimeout(dimT); const id = dimId, n = dimV; dimT = setTimeout(() => act(n ? 'dim:' + id + ':' + n : 'light:' + id + ':off'), 300);
+}
+$('dt').onclick = () => setDim(dimV ? 0 : dimLast);
+function stepDim(d) { if (!dimV && d < 0) return; setDim(d > 0 ? (dimV < 10 ? 10 : Math.floor(dimV / 10) * 10 + 10) : dimV <= 10 ? 1 : Math.ceil(dimV / 10) * 10 - 10); }
 function hist(key, own) { return (X[key] || []).length > 1 ? X[key].map((v, i) => [i, v]) : sample(own, null); }
 
 function buildCams() {
@@ -276,22 +303,24 @@ function onState() {
   sample('t', S.out); sample('p', S.power); graph('gt', hist('ht', 't'), '#5EC8D8'); graph('gp', hist('hp', 'p'), '#E99F39');
   buildCams(); tick();
   if (top_() === 'det') renderDet();
+  if (top_() === 'dim' && Date.now() > dimOwn) { const l = find(dimId); if (l) { dimV = l[2] === 'on' ? Math.max(1, l[3]) : 0; drawDim(); } }
 }
 function tick() {
   const d = new Date(); set('clock', d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'));
   const day = d.toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' });
-  const old = !S || !S.ts || Date.now() / 1000 - S.ts > 300;
+  const old = stale();
   set('date', day[0].toUpperCase() + day.slice(1) + (old ? ', bez spojenia s Home Assistantom' : ''));
 }
 setInterval(tick, 5000);
 function pause() { active = false; if (!$('video').hidden) close('video'); }
-function resume() { active = true; tick(); cams(); if (document.activeElement === document.body) $('apps').firstChild.focus(); }
+function resume() { active = true; tick(); cams(); refresh(); if (document.activeElement === document.body) $('apps').firstChild.focus(); }
 
 document.addEventListener('keydown', (e) => {
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (!d) return;
   e.preventDefault();
   if (!$('video').hidden) return;
+  if (top_() === 'dim') { if (d[0]) stepDim(d[0]); return; }
   const items = [...$(top_() || 'home').querySelectorAll('button')], cur = items.includes(document.activeElement) ? document.activeElement : null;
   if (!cur) { items[0] && items[0].focus(); return; }
   const mid = (b) => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, c = mid(cur);
