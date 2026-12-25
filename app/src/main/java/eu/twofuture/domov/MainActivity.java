@@ -123,7 +123,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void settings() {
             runOnUiThread(() -> {
-                try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException ignored) { }
+                // Nastavenia sa môžu otvárať cez obrazovku Amazonu, preto sa presmerovanie na chvíľu vypne.
+                HomeService.pausedUntil = SystemClock.elapsedRealtime() + 6_000;
+                try {
+                    startActivity(new Intent("amazon.intent.action.MAINSETTINGS").addCategory("android.intent.category.MAINSETTINGS").setPackage(HomeService.AMAZON).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (RuntimeException e) {
+                    try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException ignored) { }
+                }
             });
         }
 
