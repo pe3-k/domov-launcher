@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.util.Log;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
@@ -94,6 +95,9 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public String state() { return state; }
 
+        /** Či sa smú púšťať živé náhľady kamier. */
+        @JavascriptInterface public boolean live() { return System.currentTimeMillis() > prefs.getLong("noLive", 0); }
+
         @JavascriptInterface public String apps() {
             PackageManager pm = getPackageManager();
             Map<String, String> found = new TreeMap<>();
@@ -156,6 +160,10 @@ public class MainActivity extends Activity {
     private class Client extends WebViewClient {
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) {
             Uri u = q.getUrl();
+            // Stránka živého náhľadu je naša, len sa tvári, že je na adrese go2rtc (kvôli kontrole pôvodu spojenia).
+            if ("/__live.html".equals(u.getPath())) {
+                try { return new WebResourceResponse("text/html", "utf-8", getAssets().open("live.html")); } catch (IOException e) { return null; }
+            }
             if (!HOST.equals(u.getHost())) return null;
             String p = u.getPath() == null ? "" : u.getPath().substring(1);
             try {
@@ -170,7 +178,12 @@ public class MainActivity extends Activity {
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
             return q.isForMainFrame() && !HOST.equals(q.getUrl().getHost());
         }
-        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
+        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            // Ak systém zavrel vykresľovanie (napr. pre pamäť), hodinu nechá kamery len ako obrázky.
+            prefs.edit().putLong("noLive", System.currentTimeMillis() + 3600_000).apply();
+            Log.w("Domov", "renderer gone, crash=" + d.didCrash());
+            recreate(); return true;
+        }
     }
 
     private byte[] icon(String pkg) throws PackageManager.NameNotFoundException {
