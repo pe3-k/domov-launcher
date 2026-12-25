@@ -13,12 +13,13 @@ const src = new URLSearchParams(location.search).get('src') || '';
 const v = document.querySelector('video');
 const CODECS = ['avc1.640029', 'avc1.64002A', 'avc1.640033', 'hvc1.1.6.L153.B0'];
 const tell = (t) => parent.postMessage({ live: t, src }, '*');
-let ws, ms, sb, queue = [], last = 0, retry = 2000, playing = false, url = '', opened = false, fails = 0, plain = false;
+let ws, ms, sb, queue = [], last = 0, retry = 2000, playing = false, url = '', opened = false, fails = 0, plain = false, abort = null;
 
 function stop() {
   if (ws) { ws.onclose = ws.onmessage = ws.onopen = ws.onerror = null; ws.close(); ws = null; }
   sb = null; ms = null; queue = [];
-  if (plain) { plain = false; v.removeAttribute('src'); v.load(); }
+  if (abort) { abort.abort(); abort = null; }
+  plain = false;
   if (url) { URL.revokeObjectURL(url); url = ''; }
   if (playing) { playing = false; tell('stop'); }
 }
@@ -27,12 +28,38 @@ function pump() {
   if (!sb || sb.updating || !queue.length) return;
   try { sb.appendBuffer(queue.shift()); } catch (e) { again(); }
 }
+function attach(type) {
+  try { sb = ms.addSourceBuffer(type); } catch (e) { again(); return false; }
+  sb.mode = 'segments';
+  sb.addEventListener('updateend', () => {
+    if (!sb) return;
+    const b = sb.buffered;
+    if (b.length && !sb.updating) {
+      const s = b.start(0), e = b.end(b.length - 1);
+      /* Drží sa blízko živého obrazu a nenechá rásť pamäť. */
+      if (v.currentTime < s || e - v.currentTime > 4) v.currentTime = Math.max(s, e - 0.5);
+      else v.playbackRate = e - v.currentTime > 1.5 ? 1.1 : 1;
+      if (e - s > 15) { try { sb.remove(0, e - 8); return; } catch (x) { } }
+    }
+    pump();
+  });
+  return true;
+}
+/* Záloha: ak sa spojenie ani raz neotvorilo, číta ten istý stream cez obyčajné HTTP, iba obraz. */
+async function direct() {
+  plain = true; abort = new AbortController(); const mine = abort;
+  try {
+    const res = await fetch('/api/stream.mp4?video=h264&duration=86400&src=' + encodeURIComponent(src), { signal: mine.signal });
+    if (!res.ok || !attach(res.headers.get('Content-Type'))) throw new Error('HTTP ' + res.status);
+    for (const rd = res.body.getReader(); ;) { const c = await rd.read(); if (mine !== abort) return; if (c.done) break; last = Date.now(); queue.push(c.value); pump(); }
+  } catch (e) { if (mine.signal.aborted) return; console.log('live ' + src + ' http: ' + e.message); }
+  if (mine === abort) again();
+}
 function start() {
   last = Date.now();
-  /* Záloha: ak sa spojenie ani raz neotvorilo, prehráva sa priamy MP4 stream iba s obrazom. */
-  if (!opened && fails > 1) { plain = true; v.src = '/api/stream.mp4?video=h264&src=' + encodeURIComponent(src) + '&t=' + last; v.play().catch(() => { }); return; }
   ms = new MediaSource(); url = URL.createObjectURL(ms); v.src = url;
   ms.addEventListener('sourceopen', () => {
+    if (!opened && fails > 1) return direct();
     ws = new WebSocket('ws://' + location.host + '/api/ws?src=' + encodeURIComponent(src));
     ws.binaryType = 'arraybuffer';
     ws.onopen = () => { opened = true; ws.send(JSON.stringify({ type: 'mse', value: CODECS.filter((c) => MediaSource.isTypeSupported('video/mp4; codecs="' + c + '"')).join() })); };
@@ -43,33 +70,18 @@ function start() {
       const d = JSON.parse(m.data);
       if (d.type === 'error') { console.log('live ' + src + ' chyba: ' + d.value); return again(); }
       if (d.type !== 'mse' || sb) return;
-      try { sb = ms.addSourceBuffer(d.value); } catch (e) { return again(); }
-      sb.mode = 'segments';
-      sb.addEventListener('updateend', () => {
-        if (!sb) return;
-        const b = sb.buffered;
-        if (b.length && !sb.updating) {
-          const s = b.start(0), e = b.end(b.length - 1);
-          /* Drží sa blízko živého obrazu a nenechá rásť pamäť. */
-          if (v.currentTime < s || e - v.currentTime > 4) v.currentTime = Math.max(s, e - 0.5);
-          else v.playbackRate = e - v.currentTime > 1.5 ? 1.1 : 1;
-          if (e - s > 15) { try { sb.remove(0, e - 8); return; } catch (x) { } }
-        }
-        pump();
-      });
-      pump();
+      if (attach(d.value)) pump();
     };
   }, { once: true });
   v.play().catch(() => { });
 }
 v.addEventListener('timeupdate', () => {
-  if (plain) { last = Date.now(); const b = v.buffered; if (b.length) { const e = b.end(b.length - 1); if (e - v.currentTime > 4) v.currentTime = e - 0.5; } }
   if (playing || v.currentTime <= 0 || !v.videoWidth) return;
   playing = true; retry = 2000; tell('play');
-  console.log('live ' + src + ' hrá ' + v.videoWidth + 'x' + v.videoHeight + (plain ? ' mp4' : ''));
+  console.log('live ' + src + ' hrá ' + v.videoWidth + 'x' + v.videoHeight + (plain ? ' http' : ''));
 });
-v.addEventListener('error', () => { console.log('live ' + src + ' video: ' + (v.error && v.error.message)); if (ms || plain) again(); });
-setInterval(() => { if ((ms || plain) && Date.now() - last > 12000) again(); }, 3000);
+v.addEventListener('error', () => { console.log('live ' + src + ' video: ' + (v.error && v.error.message)); if (ms) again(); });
+setInterval(() => { if (ms && Date.now() - last > 12000) again(); }, 3000);
 start();
 </script>
 </body>
