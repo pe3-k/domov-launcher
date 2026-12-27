@@ -16,6 +16,9 @@ button{font:inherit;color:inherit;text-align:left;cursor:pointer;margin:0;min-wi
 header{height:84px;display:flex;justify-content:space-between;align-items:center}
 h1{margin:0;font-size:40px;font-weight:600;line-height:1.2}
 #date{font-size:26px;color:var(--m)}
+#st{flex:1;display:flex;justify-content:flex-end;gap:14px;margin:0 36px;overflow:hidden}
+#st span{font-size:23px;padding:8px 18px;border-radius:20px;background:rgba(var(--t),.18);color:#DCE3F2;white-space:nowrap}
+#st span.k{background:rgba(74,222,128,.18);color:#B9F5CF}
 #clock{font-size:84px;font-weight:300;line-height:1;letter-spacing:-3px}
 .num,#clock{background:var(--num);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 #apps{height:104px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
@@ -113,7 +116,7 @@ button:focus .m{color:#D3DCF2}
 </head>
 <body>
 <div id="home">
-  <header><div><h1>Domov</h1><div id="date"></div></div><div id="clock"></div></header>
+  <header><div><h1>Domov</h1><div id="date"></div></div><div id="st"></div><div id="clock"></div></header>
   <div id="apps"></div>
   <div id="grid">
     <button class="c t" data-det="weather"><div class="h"><span class="i "><svg viewBox="0 0 32 32"><path d="M9 25h14a6 6 0 0 0 1-12 9 9 0 0 0-17-1 6.5 6.5 0 0 0 2 13z"/></svg></span><span id=sky>Počasie</span></div><div class="mid"><span class="b num" id="out">–</span><span class="m r">vietor<br><span id="wind"></span></span></div><svg id="gt" width="300" height="50"></svg></button>
@@ -328,6 +331,8 @@ function onState() {
   sample('t', S.out); sample('p', S.power); graph('gt', hist('ht', 't'), '#5EC8D8'); graph('gp', hist('hp', 'p'), '#E99F39');
   const N = S.net || {}; set('netv', N.ok === true ? 'Online' : N.ok === false ? 'Výpadok' : '–'); $('neti').className = 'i ' + (N.ok === true ? 'k' : N.ok === false ? 'r' : '');
   set('nets', ok(N.rx) ? '↓ ' + f(N.rx, 1) + '  ↑ ' + f(N.tx, 1) + ' Mbit/s' : ''); set('netp', ok(N.ping) ? f(N.ping, 0) + ' ms' : '');
+  const st = $('st'); st.textContent = '';
+  (S.st || []).forEach((r) => { const a = Array.isArray(r) ? r : [r, '']; if (a[0]) st.append(el('span', a[1] || '', a[0])); });
   buildCams(); tick();
   if (top_() === 'det') renderDet();
   if (top_() === 'dim' && Date.now() > dimOwn) { const l = find(dimId); if (l) { dimV = l[2] === 'on' ? Math.max(1, l[3]) : 0; drawDim(); } }
