@@ -16,9 +16,13 @@ button{font:inherit;color:inherit;text-align:left;cursor:pointer;margin:0;min-wi
 header{height:84px;display:flex;justify-content:space-between;align-items:center}
 h1{margin:0;font-size:40px;font-weight:600;line-height:1.2}
 #date{font-size:26px;color:var(--m)}
-#st{flex:1;display:flex;justify-content:flex-end;gap:14px;margin:0 36px;overflow:hidden}
-#st span{font-size:23px;padding:8px 18px;border-radius:20px;background:rgba(var(--t),.18);color:#DCE3F2;white-space:nowrap}
+#st{flex:1;min-width:0;max-height:84px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-content:center;gap:8px 10px;margin:0 20px 0 36px;overflow:hidden}
+#st span{font-size:21px;line-height:26px;padding:6px 16px;border-radius:19px;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:rgba(var(--t),.18);color:#DCE3F2;white-space:nowrap}
 #st span.k{background:rgba(74,222,128,.18);color:#B9F5CF}
+#st span.w{background:rgba(255,176,32,.22);color:#FFD995}
+#hd{flex:none;height:64px;padding:0 20px;margin-right:32px;display:flex;align-items:center;gap:12px;border-radius:20px;font-size:23px;white-space:nowrap}
+#hd b{font-size:26px;font-weight:600;padding:3px 12px;border-radius:12px;background:#2C3B5C}
+#hd.on b{background:linear-gradient(135deg,#4ADE80,#14B8A6);color:#03261C}
 #clock{font-size:84px;font-weight:300;line-height:1;letter-spacing:-3px}
 .num,#clock{background:var(--num);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 #apps{height:104px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
@@ -116,7 +120,7 @@ button:focus .m{color:#D3DCF2}
 </head>
 <body>
 <div id="home">
-  <header><div><h1>Domov</h1><div id="date"></div></div><div id="st"></div><div id="clock"></div></header>
+  <header><div><h1>Domov</h1><div id="date"></div></div><div id="st"></div><button class="c" id="hd" hidden>Kamery <b></b></button><div id="clock"></div></header>
   <div id="apps"></div>
   <div id="grid">
     <button class="c t" data-det="weather"><div class="h"><span class="i "><svg viewBox="0 0 32 32"><path d="M9 25h14a6 6 0 0 0 1-12 9 9 0 0 0-17-1 6.5 6.5 0 0 0 2 13z"/></svg></span><span id=sky>Počasie</span></div><div class="mid"><span class="b num" id="out">–</span><span class="m r">vietor<br><span id="wind"></span></span></div><svg id="gt" width="300" height="50"></svg></button>
@@ -179,7 +183,13 @@ function act(name) { sent.push(name); TV.action(name); }
 /* Vyžiada si čerstvé údaje hneď, nečaká na pravidelné posielanie. */
 function refresh() { if (S && S.hook) act('refresh'); }
 const stale = () => !S || !S.ts || Date.now() / 1000 - S.ts > 90;
-function actionDone(r) { const a = sent.shift() || ''; if (a === 'refresh') return; if (!r) { Object.keys(pend).forEach((k) => delete pend[k]); toast('Home Assistant neodpovedá'); if (top_() === 'det') renderDet(); } else if (!/^(light|dim):/.test(a)) toast('Odoslané'); }
+function actionDone(r) { const a = sent.shift() || ''; if (a === 'refresh') return; if (!r) { Object.keys(pend).forEach((k) => delete pend[k]); toast('Home Assistant neodpovedá'); if (top_() === 'det') renderDet(); } else if (!/^(light|dim|cam):/.test(a)) toast('Odoslané'); if (!r) { hdP = null; drawHd(); } }
+
+/* Kvalita kamier na televízore. Ktorá kamera má HD verziu, určí Home Assistant (tretia hodnota v zozname kamier). */
+let hdP = null;
+const hdOn = () => hdP && Date.now() < hdP[1] ? hdP[0] : !!(S && S.hd);
+function drawHd() { const b = $('hd'), on = hdOn(); b.hidden = !S || typeof S.hd !== 'boolean'; b.className = on ? 'c on' : 'c'; b.lastChild.textContent = on ? 'HD' : 'SD'; }
+$('hd').onclick = () => { const n = !hdOn(); hdP = [n, Date.now() + 5000]; act('cam:' + (n ? 'hd' : 'sd')); drawHd(); };
 
 
 /* Podrobnosti. Obsah (názvy, hodnoty, zariadenia) posiela Home Assistant, tu je len vzhľad. */
@@ -270,10 +280,10 @@ function buildCams() {
   const key = JSON.stringify(S.cams || []);
   if ($('cams').dataset.key === key) return;
   $('cams').dataset.key = key; $('cams').textContent = '';
-  (S.cams || []).slice(0, 5).forEach(([id, name]) => {
+  (S.cams || []).slice(0, 5).forEach(([id, name, hd]) => {
     const b = el('button', 'c cam'), d = el('div'), m = el('img'); m.alt = ''; d.append(m); b.append(d); b.setAttribute('aria-label', name); b.dataset.cam = id;
     b.onclick = () => {
-      const i = el('iframe'); i.src = S.cam + '/stream.html?src=' + encodeURIComponent(id) + '&mode=mse,mjpeg'; i.allow = 'autoplay';
+      const i = el('iframe'), q = hd && hdOn(); i.src = S.cam + '/stream.html?src=' + encodeURIComponent(q ? hd : id) + (q ? '&mode=mse' : '&mode=mse,mjpeg'); i.allow = 'autoplay';
       open('video'); document.activeElement.blur(); $('video').append(i);
     };
     $('cams').append(b);
@@ -333,7 +343,7 @@ function onState() {
   set('nets', ok(N.rx) ? '↓ ' + f(N.rx, 1) + '  ↑ ' + f(N.tx, 1) + ' Mbit/s' : ''); set('netp', ok(N.ping) ? f(N.ping, 0) + ' ms' : '');
   const st = $('st'); st.textContent = '';
   (S.st || []).forEach((r) => { const a = Array.isArray(r) ? r : [r, '']; if (a[0]) st.append(el('span', a[1] || '', a[0])); });
-  buildCams(); tick();
+  drawHd(); buildCams(); tick();
   if (top_() === 'det') renderDet();
   if (top_() === 'dim' && Date.now() > dimOwn) { const l = find(dimId); if (l) { dimV = l[2] === 'on' ? Math.max(1, l[3]) : 0; drawDim(); } }
 }
