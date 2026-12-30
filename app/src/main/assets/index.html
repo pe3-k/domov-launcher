@@ -128,7 +128,7 @@ button:focus .m{color:#D3DCF2}
     <button class="c t" data-det="weather"><div class="h"><span class="i "><svg viewBox="0 0 32 32"><path d="M9 25h14a6 6 0 0 0 1-12 9 9 0 0 0-17-1 6.5 6.5 0 0 0 2 13z"/></svg></span><span id=sky>Počasie</span></div><div class="mid"><span class="b num" id="out">–</span><span class="m r">vietor<br><span id="wind"></span></span></div><svg id="gt" width="300" height="50"></svg></button>
     <button class="c t" data-det="temps"><div class="h"><span class="i "><svg viewBox="0 0 32 32"><path d="M20 18V7a4 4 0 0 0-8 0v11a7 7 0 1 0 8 0zM16 12v11"/></svg></span>Teploty</div><div id="rooms"></div></button>
     <button class="c t" data-det="heat"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M16 3c1 6 8 8 8 16a8 8 0 0 1-16 0c0-4 3-5 3-9 3 1 4 3 4 5 2-3 2-7 1-12z"/></svg></span>Kúrenie</div><div class="mid"><span class="b num" id="room">–</span><span class="m r"><span id="target"></span><br><span id="burn"></span></span></div><div class="m" id="btemp"></div></button>
-    <button class="c t" data-det="power"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M18 3L6 18h9l-2 11 13-16h-9z"/></svg></span>Elektrina teraz</div><div class="mid"><span class="b num" id="power">–</span><span class="m r">dnes<br><span id="day"></span></span></div><svg id="gp" width="300" height="50"></svg></button>
+    <button class="c t" data-det="power"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M18 3L6 18h9l-2 11 13-16h-9z"/></svg></span>Elektrina teraz</div><div class="mid"><span class="b num" id="power">–</span><span class="m r"><span id="dayn">dnes</span><br><span id="day"></span></span></div><svg id="gp" width="300" height="50"></svg></button>
     <button class="c t" data-det="month"><div class="top"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M18 3L6 18h9l-2 11 13-16h-9z"/></svg></span>Elektrina za mesiac</div></div><div><div class="v" id="month">–</div></div></button>
     <button class="c t" data-det="gas"><div class="top"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M5 28V5h13v23M3 28h17M9 10h5M18 14h4v9a3 3 0 0 0 6 0V12l-5-5"/></svg></span>Plyn za mesiac</div></div><div><div class="v" id="gas">–</div></div></button>
     <button class="c t" id="lights" data-det="lights"><div class="h"><span class="i a"><svg viewBox="0 0 32 32"><path d="M12 23h8M13 28h6M12 23c0-4-4-5-4-11a8 8 0 0 1 16 0c0 6-4 7-4 11"/></svg></span>Zapnuté svetlá</div><div class="mid"><span class="b num" id="ln">–</span><span class="m" id="lt"></span></div><div class="m two" id="ll"></div></button>
@@ -183,7 +183,12 @@ function open(id, focus) { focusStack.push(document.activeElement); $(id).hidden
 function close(id) { $(id).hidden = true; if (id === 'video') { $('video').textContent = ''; } if (id === 'det') det = null; const b = focusStack.pop(); if (b && b.isConnected) b.focus(); else if (det) renderDet(); else $('apps').firstChild.focus(); if (id === 'dim' && det) renderDet(); if (!top_()) cams(); }
 function top_() { return ['ask', 'video', 'all', 'dim', 'det'].find((i) => !$(i).hidden); }
 function back() { const t = top_(); if (t) close(t); }
-function goHome() { while (top_()) close(top_()); $('apps').firstChild.focus(); }
+function goHome() { while (top_()) close(top_()); first(); }
+/* Kým nikto nestlačí tlačidlo, kurzor patrí na prvú aplikáciu. WebView si ho po štarte sám presúva na prvý prvok stránky. */
+let fresh = true;
+function first() { fresh = true; $('apps').firstChild.focus(); }
+document.addEventListener('keydown', () => { fresh = false; }, true);
+document.addEventListener('focusin', (e) => { if (fresh && !top_() && e.target !== $('apps').firstChild) $('apps').firstChild.focus(); });
 let tt; function toast(t) { set('toast', t); $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => { $('toast').hidden = true; }, 3500); }
 function ask(q, name) { set('q', q); open('ask', $('no')); $('yes').onclick = () => { close('ask'); act(name); }; $('no').onclick = () => close('ask'); }
 const sent = [];
@@ -341,7 +346,7 @@ function onState() {
   set('btemp', 'Voda ' + f(S.btemp, 1) + '°, tlak ' + f(S.press, 1) + ' bar');
   const r = $('rooms'); r.textContent = '';
   (S.rooms || []).forEach(([n, v]) => { const d = el('div'); d.append(el('span', 'm', n), el('b', '', f(v, 1) + '°')); r.append(d); });
-  set('power', f(S.power, 0) + ' W'); set('day', f(S.day, 1) + ' kWh'); set('month', f(S.month, 0) + ' kWh'); set('gas', f(S.gas, 1) + ' m³');
+  set('power', f(S.power, 0) + ' W'); { const m = (S.dev || [])[0], big = m && m[1] >= 500; set('dayn', big ? m[0] : 'dnes'); set('day', big ? f(m[1], 0) + ' W' : f(S.day, 1) + ' kWh'); } set('month', f(S.month, 0) + ' kWh'); set('gas', f(S.gas, 1) + ' m³');
   const L = { locked: 'Zamknuté', unlocked: 'Odomknuté', locking: 'Zamyká sa', unlocking: 'Odomyká sa', jammed: 'Zaseknuté' };
   set('nukiv', L[S.lock] || 'Neznáme'); $('nukii').className = 'i ' + (S.lock === 'locked' ? 'k' : L[S.lock] ? 'r' : ''); set('nukib', ok(S.lockbat) ? f(S.lockbat, 0) + ' %' : '');
   const li = S.lights || []; set('ln', li.length); set('lt', 'z ' + f(S.total, 0));
@@ -364,7 +369,7 @@ function tick() {
 }
 setInterval(tick, 5000);
 function pause() { active = false; if (!$('video').hidden) close('video'); }
-function resume() { active = true; tick(); cams(); refresh(); if (document.activeElement === document.body) $('apps').firstChild.focus(); }
+function resume() { active = true; tick(); cams(); refresh(); if (!top_()) first(); }
 
 document.addEventListener('keydown', (e) => {
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -386,7 +391,7 @@ document.addEventListener('keydown', (e) => {
   if (best) { best.focus({ preventScroll: true }); if (top_() === 'all') best.scrollIntoView({ block: 'nearest' }); }
 });
 window.ready = true;
-onState(); tick(); $('apps').firstChild.focus();
+onState(); tick(); first();
 </script>
 </body>
 </html>
