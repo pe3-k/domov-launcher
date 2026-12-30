@@ -25,7 +25,9 @@ h1{margin:0;font-size:40px;font-weight:600;line-height:1.2}
 #hd.on b{background:linear-gradient(135deg,#4ADE80,#14B8A6);color:#03261C}
 #clock{font-size:84px;font-weight:300;line-height:1;letter-spacing:-3px}
 .num,#clock{background:var(--num);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-#apps{height:104px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+#apps{height:104px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+#apps .app{padding:0 14px;gap:12px}
+#apps .app img,#apps .app .g{width:56px;height:56px}
 #grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:220px;gap:16px}
 .c{border-radius:24px;border:2px solid rgba(var(--t),.2);background:radial-gradient(130% 100% at 0% 0%,rgba(var(--t),.3),transparent 55%),radial-gradient(100% 80% at 100% 100%,rgba(var(--t),.12),transparent 60%),#0B101D;box-shadow:0 8px 22px -14px rgba(var(--t),.4),inset 0 1px 0 rgba(255,255,255,.05);min-width:0;position:relative}
 button:focus{outline:none;background:radial-gradient(130% 100% at 0% 0%,#3F63C9,transparent 70%),#1E3A94!important;border-color:#fff!important;transform:scale(1.04);z-index:2;box-shadow:0 18px 50px rgba(0,0,0,.55)}
@@ -145,8 +147,9 @@ button:focus .m{color:#D3DCF2}
 <script>
 'use strict';
 const $ = (i) => document.getElementById(i);
-const FAV = [['cz.sledovanitv.android', 'SledovanieTV', '#2F62E8,#163A9E'], ['com.netflix.ninja', 'Netflix', '#A92A3C,#5C1220'], ['com.amazon.firetv.youtube', 'YouTube', '#4D648F,#2C3B5C'], ['org.videolan.vlc', 'VLC', '#B0600F,#683205']];
+const FAV = [['cz.sledovanitv.android', 'SledovanieTV', '#2F62E8,#163A9E'], ['com.netflix.ninja', 'Netflix', '#A92A3C,#5C1220'], ['com.amazon.firetv.youtube', 'YouTube', '#4D648F,#2C3B5C'], ['web:voyo', 'Voyo', '#7A3FC4,#3A1C68'], ['org.videolan.vlc', 'VLC', '#B0600F,#683205']];
 const GRID = '<span class="g"><svg width="34" height="34" fill="#fff"><path d="M3 3h11v11H3zM20 3h11v11H20zM3 20h11v11H3zM20 20h11v11H20z"/></svg></span>';
+const PLAY = '<span class="g"><svg width="34" height="34" fill="#fff"><path d="M9 4.5v25L29 17z"/></svg></span>';
 const SKY = { 'clear-night': 'Jasno', cloudy: 'Oblačno', fog: 'Hmla', hail: 'Krúpy', lightning: 'Búrka', 'lightning-rainy': 'Búrka s dažďom', partlycloudy: 'Polooblačno', pouring: 'Silný dážď', rainy: 'Dážď', snowy: 'Sneženie', 'snowy-rainy': 'Dážď so snehom', sunny: 'Slnečno', windy: 'Veterno', 'windy-variant': 'Veterno', exceptional: 'Výstraha' };
 let S = null, active = true, X = {}, det = null; const focusStack = [], pend = {};
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -157,13 +160,18 @@ const set = (id, t) => { $(id).textContent = t; };
 function appButton(pkg, name, colors) {
   const b = el('button', colors ? 'app' : 'app c');
   if (colors) b.style.background = 'linear-gradient(135deg,' + colors + ')';
+  if (pkg === 'web:voyo') {
+    b.innerHTML = PLAY; b.append(el('span', '', name));
+    b.onclick = () => { if (!TV.voyo()) toast('Prehliadač Silk nie je nainštalovaný'); };
+    return b;
+  }
   const i = el('img'); i.src = 'icon/' + pkg; i.onerror = () => { i.style.visibility = 'hidden'; };
   b.append(i, el('span', '', name));
   b.onclick = () => { if (!TV.launch(pkg)) toast(name + ' nie je nainštalovaná'); };
   return b;
 }
 FAV.forEach((a) => $('apps').append(appButton(...a)));
-const all = el('button', 'app c'); all.innerHTML = GRID; all.append(el('span', '', 'Všetky aplikácie')); $('apps').append(all);
+const all = el('button', 'app c'); all.innerHTML = GRID; all.append(el('span', '', 'Aplikácie')); $('apps').append(all);
 all.onclick = () => {
   const g = $('allg'); g.textContent = '';
   JSON.parse(TV.apps()).sort((a, b) => a.name.localeCompare(b.name, 'sk')).forEach((a) => g.append(appButton(a.pkg, a.name)));

@@ -13,6 +13,7 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.provider.Browser;
 import android.provider.Settings;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
@@ -39,6 +40,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     /** Vlastná adresa stránky; požiadavky na ňu nikdy neopustia zariadenie. */
     private static final String HOST = "launcher.invalid";
+    private static final String SILK = "com.amazon.cloud9";
     private WebView web;
     private StateServer server;
     private SharedPreferences prefs;
@@ -114,6 +116,17 @@ public class MainActivity extends Activity {
             if (i == null) return false;
             runOnUiThread(() -> {
                 try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException ignored) { }
+            });
+            return true;
+        }
+
+        /** Voyo nemá appku pre Fire TV, preto sa otvára web v prehliadači Silk, stále v tej istej karte. */
+        @JavascriptInterface public boolean voyo() {
+            if (launchIntent(SILK) == null) return false;
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://voyo.markiza.sk/")).setPackage(SILK)
+                        .putExtra(Browser.EXTRA_APPLICATION_ID, getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { startActivity(i); } catch (RuntimeException e) { js("toast('Voyo sa nepodarilo otvoriť')"); }
             });
             return true;
         }
