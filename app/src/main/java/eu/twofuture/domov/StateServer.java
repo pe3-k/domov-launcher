@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 class StateServer extends Thread {
     interface Sink { boolean accept(InetAddress from, String json); }
     static final int PORT = 7980;
-    private static final int MAX = 64 * 1024;
+    private static final int MAX = 256 * 1024;
     private final Sink sink;
     private volatile ServerSocket socket;
     private volatile boolean running = true;

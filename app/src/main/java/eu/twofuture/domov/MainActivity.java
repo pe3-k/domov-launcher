@@ -16,6 +16,7 @@ import android.os.SystemClock;
 import android.provider.Browser;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
@@ -44,15 +45,16 @@ public class MainActivity extends Activity {
     private WebView web;
     private StateServer server;
     private SharedPreferences prefs;
-    private volatile String state = "null";
+    private volatile String state = "null", hist = "null";
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
         state = prefs.getString("state", "null");
+        hist = prefs.getString("hist", "null");
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(5, 8, 17));
+        web.setBackgroundColor(Color.rgb(12, 24, 51));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -75,13 +77,32 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() { js("back()"); }
     @Override protected void onDestroy() { server.close(); web.destroy(); super.onDestroy(); }
 
+    /** OK a Menu rieši stránka sama, aby vedela rozlíšiť krátke a dlhé stlačenie. */
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN) { if (e.getRepeatCount() == 0) js("okDown()"); }
+            else if (e.getAction() == KeyEvent.ACTION_UP) js("okUp()");
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_MENU) { if (e.getAction() == KeyEvent.ACTION_UP) js("menuKey()"); return true; }
+        return super.dispatchKeyEvent(e);
+    }
+
     private void js(String code) { web.evaluateJavascript("window.ready&&" + code, null); }
 
     /** Prijme údaje iba od prvého odosielateľa (Home Assistant), ostatné zariadenia v sieti odmietne. */
     private boolean onState(InetAddress from, String json) {
         String ip = from.getHostAddress(), known = prefs.getString("ha", null);
         if (known != null && !known.equals(ip)) return false;
-        try { new JSONObject(json); } catch (JSONException e) { return false; }
+        boolean history;
+        try { history = new JSONObject(json).has("hist"); } catch (JSONException e) { return false; }
+        if (history) { // história energií a odvoz odpadu chodia zriedka a samostatne
+            hist = json;
+            prefs.edit().putString("ha", ip).putString("hist", json).apply();
+            runOnUiThread(() -> js("onHist()"));
+            return true;
+        }
         state = json;
         prefs.edit().putString("ha", ip).putString("state", json).apply();
         runOnUiThread(() -> js("onState()"));
@@ -96,6 +117,7 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface public String state() { return state; }
+        @JavascriptInterface public String hist() { return hist; }
 
         @JavascriptInterface public String apps() {
             PackageManager pm = getPackageManager();
@@ -180,8 +202,8 @@ public class MainActivity extends Activity {
             String p = u.getPath() == null ? "" : u.getPath().substring(1);
             try {
                 if (p.startsWith("icon/")) return new WebResourceResponse("image/png", null, new ByteArrayInputStream(icon(p.substring(5))));
-                String type = p.endsWith(".html") ? "text/html" : p.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
-                return new WebResourceResponse(type, p.endsWith(".html") ? "utf-8" : null, getAssets().open(p));
+                String type = p.endsWith(".html") ? "text/html" : p.endsWith(".css") ? "text/css" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
+                return new WebResourceResponse(type, type.startsWith("text/") ? "utf-8" : null, getAssets().open(p));
             } catch (IOException | PackageManager.NameNotFoundException e) {
                 return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
             }
