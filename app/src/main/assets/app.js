@@ -23,7 +23,7 @@ const focusStack = [], pend = {};
 /* ---------- aplikácie ---------- */
 function appButton(pkg, name, colors) {
   const b = el('button', 'app'); b.dataset.k = 'app:' + pkg;
-  if (colors) b.style.background = 'linear-gradient(135deg,' + colors + ')';
+  if (colors) { b.style.background = 'linear-gradient(135deg,' + colors + ')'; b.style.boxShadow = '0 0 26px -2px ' + colors.split(',')[0] + '66'; }
   if (pkg === 'web:voyo') {
     b.innerHTML = '<span class="g">' + svg('play', 34) + '</span>'; b.append(el('span', '', name));
     b.onclick = () => { if (!TV.voyo()) toast('Prehliadač Silk nie je nainštalovaný'); };
@@ -228,6 +228,9 @@ const wrow = (w, full) => `<div class="wr"><span class="ic" style="background:${
 const head = (icon, color, title, right) => `<div class="h"><span class="ic" style="background:${color}">${svg(icon)}</span><span>${title}</span>${right ? `<span class="m r">${right}</span>` : ''}</div>`;
 const small = (icon, color, title, value, sub, right) => head(icon, color, title, right) + `<div><div class="v${String(value).length > 11 ? ' s' : ''}">${value}</div><div class="m l">${sub || '&nbsp;'}</div></div>`;
 const LOCK = { locked: 'Zamknuté', unlocked: 'Odomknuté', locking: 'Zamyká sa', unlocking: 'Odomyká sa', jammed: 'Zaseknuté' };
+const EAT = ['#FFC46B,#FF6F91', '#FF8FC7,#9B6BFF', '#8FA0FF,#4CC3FF', '#4CC3FF,#4FE3A8'];
+/* Dvojica farieb prelivu a žiary pre každú dlaždicu. */
+const GLOW = { energy: ['255,160,90', '214,84,190'], weather: ['84,190,255', '92,104,255'], waste: ['70,220,160', '60,130,255'], heat: ['255,122,110', '150,90,255'], lights: ['120,160,255', '160,100,255'], door: ['80,225,150', '60,150,255'], sonos: ['245,110,190', '120,95,255'], temps: ['255,140,120', '90,120,255'], power: ['255,176,80', '255,95,125'], net: ['70,215,190', '70,120,255'] };
 const BIG = 'Veľká', WIDE = 'Široká', SM = 'Malá';
 const T = {
   energy: { t: 'Energie', s: [[4, 3, BIG], [6, 3, 'Extra široká'], [4, 1, WIDE]], go: () => jump('en'), html(w, h) {
@@ -236,8 +239,8 @@ const T = {
     const one = (t, l, c) => { const v = sum(t, a, b), o = sum(t, D(a.getFullYear() - 1, a.getMonth(), 1), D(a.getFullYear() - 1, a.getMonth() + 1, 1)); return `<div><div style="color:${c};font-size:24px">${l}</div><div class="v">${f(v, v < 10 ? 1 : 0)} ${U[t]}</div><div class="m">${early && o ? Math.abs(v / o - 1) < 0.005 ? 'ako v ' + (a.getFullYear() - 1) : pct(v, o) + ' oproti ' + (a.getFullYear() - 1) : 'dnes ' + f(dayVal(t, idx(n)), 1) + ' ' + U[t]}</div></div>`; };
     const two = `<div class="cols">${one('e', 'Elektrina', '#FFC58A')}${one('g', 'Plyn', '#8CC7FF')}</div>`;
     if (h === 1) return two;
-    const d = devs()[0].slice(0, w > 4 ? 8 : 5), hi = d.length ? d[0][1] : 1;
-    return head('bolt', '#FFB765', 'Energie', MON[a.getMonth()]) + two + `<div class="well" style="height:330px">${d.map((r, i) => `<div class="vb">${num(r[1])}<i style="height:${Math.round(r[1] / hi * 200)}px;background:${DC[i % 7]}"></i><span>${esc(r[0].length > 8 ? r[0].slice(0, 6) + '.' : r[0])}</span></div>`).join('')}</div><div class="m">Spotrebiče v kWh</div>`;
+    const d = devs()[0].slice(0, 4), hi = d.length ? d[0][1] : 1;
+    return head('bolt', 'linear-gradient(135deg,#FFC46B,#FF7E5F)', 'Energie', MON[a.getMonth()]) + two + `<div class="eat"><div class="m">Najväčší žrúti</div>${d.map((x, i) => `<div><div class="sp"><span class="l">${esc(x[0])}</span><b>${num(x[1])} kWh</b></div><div class="bar"><i style="width:${x[1] / hi * 100}%;background:linear-gradient(90deg,${EAT[i]})"></i></div></div>`).join('')}</div>`;
   } },
   weather: { t: 'Počasie', s: [[4, 1, WIDE], [3, 1, SM]], go: () => openDet('weather'), html(w) {
     const sun = /sunny|partly/.test(S.sky || '');
@@ -280,7 +283,7 @@ function grids() {
   PAGES.forEach(([p]) => $('g-' + p).replaceChildren(...l.filter((t) => t[1] === p).map(([k, , w, h]) => {
     let e = old[k]; if (!e) {
       e = el('button', 'tl card'); e.dataset.k = k; e.onclick = () => { const d = defOf(k); if (d && S) d.go(); };
-      if (k.startsWith('cam:')) { const c = camOf(k); e.classList.add('cam'); e.setAttribute('aria-label', c[1]); e.dataset.cam = c[0]; e.dataset.every = c[3] > 5 ? c[3] : 5; const m = el('img'); m.alt = ''; e.append(m); } else e.append(el('div', 'in'));
+      if (k.startsWith('cam:')) { const c = camOf(k); e.classList.add('cam'); e.setAttribute('aria-label', c[1]); e.dataset.cam = c[0]; e.dataset.every = c[3] > 5 ? c[3] : 5; const m = el('img'); m.alt = ''; e.append(m); } else { e.append(el('div', 'in')); const c = GLOW[k]; if (c) { e.style.setProperty('--a', c[0]); e.style.setProperty('--b', c[1]); } }
     }
     e.w = w; e.h = h; e.style.gridColumn = 'span ' + w; e.style.gridRow = 'span ' + h; return e;
   })));
