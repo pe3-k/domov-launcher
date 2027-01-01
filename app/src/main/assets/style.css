@@ -119,6 +119,7 @@ button:focus{outline:4px solid #fff;outline-offset:4px}
 .cam img:not([src]){visibility:hidden}
 .seg{display:flex;background:var(--in);border-radius:28px;color:var(--m);font-weight:500}
 .seg span{padding:17px 28px;border-radius:28px}.seg.off span:first-child,.seg.on span:last-child{background:var(--on);color:#fff}
+#hdh{flex:none;align-items:center;font-size:24px}#hdh b{display:flex;padding:0 8px 0 20px}#hdh span{padding:14px 20px}
 /* médiá */
 .med{display:grid;grid-template-columns:800px minmax(0,1fr);gap:22px;height:860px}
 .np{padding:36px 42px;display:flex;flex-direction:column;justify-content:space-between}

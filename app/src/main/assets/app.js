@@ -48,7 +48,7 @@ let page = 'home'; const last = {};
 PAGES.forEach(([id, name, icon]) => { const b = el('button', ''); b.dataset.page = id; b.innerHTML = svg(icon, 40, 2.6) + '<span>' + name + '</span>'; b.onclick = () => { const t = firstIn(id); if (t) focus(t); }; $('rail').append(b); });
 const railBtn = (id) => document.querySelector('#rail [data-page="' + id + '"]');
 const buttons = (root) => [...root.querySelectorAll('button')].filter((b) => b.offsetParent !== null);
-const firstIn = (id) => { const l = last[id]; return l && l.isConnected && l.offsetParent !== null ? l : $('p-' + id).querySelector('.pl,#cams .cam') || buttons($('p-' + id))[0]; };
+const firstIn = (id) => { const l = last[id]; return l && l.isConnected && l.offsetParent !== null ? l : $('p-' + id).querySelector('#apps button,.pl,#cams .cam') || buttons($('p-' + id))[0]; };
 function go(id) {
   if (page !== id) $('p-' + page).hidden = true;
   page = id; $('p-' + id).hidden = false;
@@ -302,7 +302,7 @@ function startEdit(e) { edit = { k: e.dataset.k, old: layout }; layout = L().map
 function endEdit(keep) {
   if (!edit) return; const k = edit.k; if (keep) store('layout', layout); else layout = edit.old; edit = null;
   document.body.classList.remove('edit'); document.querySelectorAll('.lift').forEach((e) => e.classList.remove('lift')); $('hint').hidden = true; draw();
-  const t = document.querySelector('.tl[data-k="' + k + '"]'); if (t && t.offsetParent !== null) focus(t); else if (!top_()) focus(buttons($('p-' + page))[0]); cams();
+  const t = document.querySelector('.tl[data-k="' + k + '"]'); if (t && t.offsetParent !== null) focus(t); else if (!top_()) focus(firstIn(page)); cams();
 }
 function moveTile(d) {
   const e = document.querySelector('.lift'), to = e && near(e, [...e.parentNode.children], d); if (!to) return;
@@ -323,12 +323,12 @@ function menuKey() {
     d.s.filter((s) => s[0] !== cur[2] || s[1] !== cur[3]).forEach((s) => rows.push(['Veľkosť: ' + s[2].toLowerCase(), () => { change((l) => { const t = l.find((q) => q[0] === k); t[2] = s[0]; t[3] = s[1]; }); close('sheet'); draw(); const e = document.querySelector('.tl[data-k="' + k + '"]'); if (e) focus(e); }]));
     if (!edit) rows.push(['Presunúť šípkami', () => { close('sheet'); startEdit(document.querySelector('.tl[data-k="' + k + '"]')); }]);
     rows.push(['Dať na inú stránku', () => sheet('Na ktorú stránku?', PAGES.filter((p) => p[0] !== cur[1]).map((p) => [p[1], () => { change((l) => { const i = l.findIndex((q) => q[0] === k), [t] = l.splice(i, 1); t[1] = p[0]; l.push(t); }); if (edit) endEdit(true); close('sheet'); go(p[0]); const e = document.querySelector('.tl[data-k="' + k + '"]'); if (e) focus(e); }]))]);
-    rows.push(['Skryť dlaždicu', () => { change((l) => l.splice(l.findIndex((q) => q[0] === k), 1)); if (edit) endEdit(true); close('sheet'); draw(); if (document.activeElement === document.body) focus(buttons($('p-' + page))[0]); }]);
+    rows.push(['Skryť dlaždicu', () => { change((l) => l.splice(l.findIndex((q) => q[0] === k), 1)); if (edit) endEdit(true); close('sheet'); draw(); if (document.activeElement === document.body) focus(firstIn(page)); }]);
   }
   if (!edit) {
     const shown = L().map((t) => t[0]), hid = [...Object.keys(T), ...(S && S.cams || []).map((c) => 'cam:' + c[0])].filter((q) => !shown.includes(q));
     if (hid.length) rows.push(['Pridať dlaždicu sem', () => sheet('Ktorú dlaždicu pridať?', hid.slice(0, 11).map((q) => [defOf(q).t, () => { const s = defOf(q).s[0]; change((l) => l.push([q, page, s[0], s[1]])); close('sheet'); draw(); const e = document.querySelector('.tl[data-k="' + q + '"]'); if (e) focus(e); }]))]);
-    if (layout) rows.push(['Obnoviť pôvodné rozloženie', () => { layout = null; store('layout', null); close('sheet'); draw(); if (document.activeElement === document.body) focus(buttons($('p-' + page))[0]); }]);
+    if (layout) rows.push(['Obnoviť pôvodné rozloženie', () => { layout = null; store('layout', null); close('sheet'); draw(); if (document.activeElement === document.body) focus(firstIn(page)); }]);
     rows.push(['Nastavenia Fire TV', () => { close('sheet'); TV.settings(); }]);
   }
   sheet(k ? defOf(k).t : 'Ponuka', rows);
@@ -378,10 +378,10 @@ function stepDim(d) { if (!dimV && d < 0) return; setDim(d > 0 ? (dimV < 10 ? 10
 /* ---------- kamery ---------- */
 let hdP = null;
 const hdOn = () => hdP && Date.now() < hdP[1] ? hdP[0] : !!(S && S.hd);
-$('hd').onclick = () => { const n = !hdOn(); hdP = [n, Date.now() + 5000]; act('cam:' + (n ? 'hd' : 'sd')); drawCams(); };
+['hd', 'hdh'].forEach((i) => { $(i).onclick = () => { const n = !hdOn(); hdP = [n, Date.now() + 5000]; act('cam:' + (n ? 'hd' : 'sd')); drawCams(); }; });
 function openCam([id, , hd]) { const i = el('iframe'), q = hd && hdOn(); i.src = S.cam + '/stream.html?src=' + encodeURIComponent(q ? hd : id) + (q ? '&mode=mse' : '&mode=mse,mjpeg'); i.allow = 'autoplay'; open('video'); document.activeElement.blur(); $('video').append(i); }
 function drawCams() {
-  $('hd').hidden = !S || typeof S.hd !== 'boolean'; $('hd').className = 'seg ' + (hdOn() ? 'on' : 'off');
+  ['hd', 'hdh'].forEach((i) => { $(i).hidden = !S || typeof S.hd !== 'boolean'; $(i).className = 'seg ' + (hdOn() ? 'on' : 'off'); });
   const l = (S && S.cams || []).slice(0, 6), big = l.find((c) => c[2]), list = big ? [big, ...l.filter((c) => c !== big)] : l, key = JSON.stringify(list);
   if ($('cams').key === key) return; $('cams').key = key; $('cams').textContent = '';
   list.forEach((c) => { const b = el('button', 'cam'), m = el('img'); m.alt = ''; b.append(m); b.setAttribute('aria-label', c[1]); b.dataset.k = 'c:' + c[0]; b.dataset.cam = c[0]; b.dataset.every = c[3] > 5 ? c[3] : 5; b.onclick = () => openCam(c); $('cams').append(b); });
@@ -442,7 +442,7 @@ function drawDet() {
 /* ---------- údaje ---------- */
 function draw() {
   grids(); tiles();
-  if (page === 'en') drawEnergy(); if (page === 'dom') drawDom(); if (page === 'cam') drawCams(); if (page === 'med') drawMed();
+  if (page === 'en') drawEnergy(); if (page === 'dom') drawDom(); drawCams(); if (page === 'med') drawMed();
   if (det) drawDet(); if (roomK) drawRoom();
 }
 function onState() {
@@ -507,6 +507,7 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('keyup', (e) => { if (e.key === 'Enter') { e.preventDefault(); okUp(); } });
 
 FAV.forEach((a) => $('apps').append(appButton(...a)));
+$('hdi').innerHTML = svg('cam', 32);
 X = store('x') || {};
 window.ready = true;
 railBtn('home').classList.add('on');
