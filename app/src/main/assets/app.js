@@ -110,7 +110,7 @@ function wantHistory(min) { if (!S || !S.hook || Date.now() - asked < 60000) ret
 const stale = () => !S || !S.ts || Date.now() / 1000 - S.ts > 90;
 function actionDone(r) {
   const a = sent.shift() || ''; if (a === 'refresh' || a === 'history') return;
-  if (!r) { Object.keys(pend).forEach((k) => delete pend[k]); hdP = null; toast('Home Assistant neodpovedá'); draw(); } else if (!/^(light|dim|cam|sonos)/.test(a)) toast('Odoslané');
+  if (!r) { Object.keys(pend).forEach((k) => delete pend[k]); toast('Home Assistant neodpovedá'); draw(); } else if (!/^(light|dim|cam|sonos)/.test(a)) toast('Odoslané');
 }
 
 /* ---------- história energií ---------- */
@@ -305,7 +305,7 @@ function endEdit(keep) {
   const t = document.querySelector('.tl[data-k="' + k + '"]'); if (t && t.offsetParent !== null) focus(t); else if (!top_()) focus(firstIn(page)); cams();
 }
 function moveTile(d) {
-  const e = document.querySelector('.lift'), to = e && near(e, [...e.parentNode.children], d); if (!to) return;
+  const e = document.querySelector('.lift'), to = e && near(e, [...e.parentNode.children], d, true); if (!to) return;
   const i = layout.findIndex((t) => t[0] === edit.k), j = layout.findIndex((t) => t[0] === to.dataset.k), [x] = layout.splice(i, 1); layout.splice(j, 0, x);
   draw(); focus(e);
 }
@@ -376,9 +376,15 @@ $('dt').onclick = () => setDim(dimV ? 0 : dimLast);
 function stepDim(d) { if (!dimV && d < 0) return; setDim(d > 0 ? (dimV < 10 ? 10 : Math.floor(dimV / 10) * 10 + 10) : dimV <= 10 ? 1 : Math.ceil(dimV / 10) * 10 - 10); }
 
 /* ---------- kamery ---------- */
-let hdP = null;
-const hdOn = () => hdP && Date.now() < hdP[1] ? hdP[0] : !!(S && S.hd);
-['hd', 'hdh'].forEach((i) => { $(i).onclick = () => { const n = !hdOn(); hdP = [n, Date.now() + 5000]; act('cam:' + (n ? 'hd' : 'sd')); drawCams(); }; });
+/* Voľba sa uloží v zariadení a platí, kým ju Home Assistant nepotvrdí. Nepotvrdená sa pošle znova, aj po ďalšom spustení. */
+let hdW = store('hd'), hdT = 0;
+const hdOn = () => hdW ? hdW.v : !!(S && S.hd);
+function sendHd() { hdT = Date.now(); act('cam:' + (hdW.v ? 'hd' : 'sd')); }
+function syncHd() {
+  if (!hdW || !S || Date.now() - hdT < 1500) return;
+  if (S.hd === hdW.v) { hdW = null; store('hd', null); } else if (!stale() && Date.now() - hdT > 15000) sendHd();
+}
+['hd', 'hdh'].forEach((i) => { $(i).onclick = () => { hdW = { v: !hdOn() }; store('hd', hdW); sendHd(); drawCams(); }; });
 function openCam([id, , hd]) { const i = el('iframe'), q = hd && hdOn(); i.src = S.cam + '/stream.html?src=' + encodeURIComponent(q ? hd : id) + (q ? '&mode=mse' : '&mode=mse,mjpeg'); i.allow = 'autoplay'; open('video'); document.activeElement.blur(); $('video').append(i); }
 function drawCams() {
   ['hd', 'hdh'].forEach((i) => { $(i).hidden = !S || typeof S.hd !== 'boolean'; $(i).className = 'seg ' + (hdOn() ? 'on' : 'off'); });
@@ -451,7 +457,7 @@ function onState() {
   if (S.x) { X = S.x; store('x', X); }
   const st = $('st'); st.textContent = '';
   (S.st || []).forEach((r) => { const a = Array.isArray(r) ? r : [r, '']; if (a[0]) st.append(el('span', a[1] || '', a[0])); });
-  tick(); draw(); wantHistory(360);
+  syncHd(); tick(); draw(); wantHistory(360);
   if (top_() === 'dim' && Date.now() > dimOwn) { const l = find(dimId); if (l) { dimV = l[2] === 'on' ? Math.max(1, l[3]) : 0; drawDim(); } }
 }
 function onHist() { try { H = JSON.parse(TV.hist()).hist || null; } catch (e) { H = null; } draw(); }
@@ -465,17 +471,27 @@ function pause() { active = false; clearTimeout(okT); okEl = null; if (edit) end
 function resume() { active = true; tick(); cams(); refresh(); if (!top_() && page === 'home') first(); }
 
 /* ---------- ovládač ---------- */
-function near(cur, items, d) {
-  const r = cur.getBoundingClientRect(); let best = null, score = Infinity;
-  items.forEach((b) => {
-    if (b === cur) return; const q = b.getBoundingClientRect();
-    const gap = d[0] ? (d[0] > 0 ? q.left - r.right : r.left - q.right) : (d[1] > 0 ? q.top - r.bottom : r.top - q.bottom);
-    if (gap < -24) return;
-    const cross = d[0] ? Math.max(0, q.top - r.bottom, r.top - q.bottom) : Math.max(0, q.left - r.right, r.left - q.right);
-    if (d[0] && cross > 0) return;
-    const off = d[0] ? Math.abs(q.top - r.top) * 0.3 : Math.abs(q.left + q.width / 2 - r.left - r.width / 2) * 0.2;
-    const s = gap + cross * 2 + off; if (s < score) { score = s; best = b; }
+/* Kurzor si pamätá stĺpec pri pohybe hore a dole a riadok pri pohybe do strán, preto ho opačná šípka vráti tam, odkiaľ prišiel.
+   Do vysokej karty vstupuje zhora pri jej hornom okraji, zdola pri spodnom, takže ďalší pohyb do strany vedie na kartu vedľa. */
+let spot = null;
+const rel = (e, o) => { const q = e.getBoundingClientRect(); return { l: q.left - o.left, r: q.right - o.left, t: q.top - o.top, b: q.bottom - o.top, w: q.width, h: q.height }; };
+const edgeIn = (n, m = 110) => Math.min(n / 2, m);
+function near(cur, items, d, plain) {
+  const o = (cur.closest('.page') || cur.parentNode).getBoundingClientRect(), c = rel(cur, o), same = !plain && spot && (spot.e === cur || (spot.k && spot.k === cur.dataset.k));
+  const x = same ? spot.x : c.l + edgeIn(c.w, 200), y = same ? spot.y : c.t + edgeIn(c.h);
+  const box = (e) => e.parentNode.closest('.card'); let best = null, score = Infinity, far = null, farS = Infinity;
+  items.forEach((e) => {
+    if (e === cur) return; const q = rel(e, o);
+    const gap = d[0] ? (d[0] > 0 ? q.l - c.r : c.l - q.r) : (d[1] > 0 ? q.t - c.b : c.t - q.b); if (gap < -24) return;
+    const off = d[0] ? Math.max(0, q.t - y, y - q.b) : Math.max(0, q.l - x, x - q.r), cross = d[0] ? Math.max(0, q.t - c.b, c.t - q.b) : 0;
+    const v = gap + off * 0.6;
+    if (!cross) { if (v < score) { score = v; best = e; } }
+    else if (!plain && cross < 200 && v < farS && box(e) && box(cur) && box(e) !== box(cur)) { farS = v; far = e; }
   });
+  best = best || far; if (!best) return null;
+  const q = rel(best, o);
+  if (!plain) spot = d[0] ? { x: d[0] > 0 ? q.l + edgeIn(q.w, 200) : q.r - edgeIn(q.w, 200), y } : { x, y: d[1] > 0 ? q.t + edgeIn(q.h) : q.b - edgeIn(q.h) };
+  if (!plain) { spot.e = best; spot.k = best.dataset.k; }
   return best;
 }
 function arrow(d) {
